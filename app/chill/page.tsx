@@ -1,0 +1,26 @@
+import { existsSync } from "node:fs";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import Chill from "./Chill";
+import { cast } from "./guest";
+
+// Ảnh hay video riêng cho khung bên phải tấm thiệp: thả file vào public/ là xong (dò một lần lúc khởi động hay lúc build)
+const MEDIA = ["invite-media.mp4", "invite-media.webm", "invite-media.jpg", "invite-media.png", "invite-media.webp"].find((f) => existsSync(`public/${f}`));
+
+export const metadata: Metadata = {
+  title: "Gió cuốn mất mũ — cùng Phú tốt nghiệp",
+  description: "Một hòn đảo nhỏ trên mây, gió cuốn mất mũ cử nhân của Phú ngay trước lễ tốt nghiệp. Vào tìm giúp nhé!",
+};
+
+async function Guest({ searchParams }: Pick<PageProps<"/chill">, "searchParams">) {
+  return <Chill who={cast(await searchParams)} media={MEDIA ? `/${MEDIA}` : ""} />;
+}
+
+// Ví dụ: /chill?to=Lan&goi=chị&xung=em (các tham số khác xem guest.ts)
+export default function Page({ searchParams }: PageProps<"/chill">) {
+  return (
+    <Suspense>
+      <Guest searchParams={searchParams} />
+    </Suspense>
+  );
+}

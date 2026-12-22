@@ -1,0 +1,15 @@
+# Nguồn model 3D
+
+Tải từ https://poly.pizza (trang từng model: `https://poly.pizza/m/<mã>`). Đã sửa: bỏ hoạt ảnh thừa, gộp lưới, nướng màu vào đỉnh, đổi màu đầu tàu, nén meshopt.
+
+| File | Mã | Tác giả | Giấy phép |
+|---|---|---|---|
+| stag, deer, fox, shiba | tQdzbZ1Cmw, T6Cs7tmMHJ, Bc97C66HKi, y4wdQpg767 | Quaternius | CC0 1.0 |
+| sheep, loco, coach, boat, fire | C39AUXUUes, WY84FHug9s, woQPFlzPHM, 5UEl54KsuC, Azj9hJwwwG | Quaternius | CC0 1.0 |
+| lamp | ZSQ65S4lEu | Kay Lousberg | CC0 1.0 |
+| balloon, gazebo, rabbit | 8azSIUgP0ow, b_p530Qy_-t, dyeBDJxhDwP | Poly by Google | CC-BY 3.0 |
+| cat | 4dXgbKLHD9 | alwayshasbean | CC-BY 3.0 |
+| owl | 3IwTPvL_EAX | jeremy | CC-BY 3.0 |
+| noel, gifts | fO1vTvI0QIc, cpgfk22tPRp | Alex Safayan | CC-BY 3.0 |
+
+CC-BY 3.0: https://creativecommons.org/licenses/by/3.0/

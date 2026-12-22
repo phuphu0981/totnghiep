@@ -1,0 +1,79 @@
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #000; overflow: hidden; }
+body { color: #2B2219; font-family: var(--f-print), serif; }
+
+/* vai trò chữ: địa danh khắc in hoa nhỏ, chữ in nhỏ, số thẳng hàng, tiếng hét, lời nói */
+.place { font-family: var(--f-place), serif; }
+.print { font-family: var(--f-print), serif; }
+.num { font-family: var(--f-num), serif; font-variant-numeric: lining-nums; }
+.shout { font-family: var(--f-shout), sans-serif; }
+.talk { font-family: var(--f-talk), sans-serif; font-weight: 800; }
+.pixel { font-family: var(--f-pixel), monospace; }
+.sfx { font-family: var(--f-sfx), sans-serif; }
+/* chữ của 15 style mới: không chân hình học, đơn cách cho HUD, chữ viết tay cho đèn neon, chữ hẹp đậm cho chữ mạ crôm */
+.geo { font-family: var(--f-geo), sans-serif; }
+.mono { font-family: var(--f-mono), monospace; }
+.neon { font-family: var(--f-neon), cursive; }
+.tall { font-family: var(--f-hud), sans-serif; }
+
+.film { position: fixed; inset: 0; }
+/* hình nằm giữa hai dải đen như phim mẫu */
+.stage, .grain { position: absolute; left: 50%; top: 7vh; transform: translateX(-50%); width: min(100vw, 79vh * 16 / 9); height: min(79vh, 100vw * 9 / 16); display: block; }
+.grain, .over { pointer-events: none; }
+.grain { mix-blend-mode: overlay; opacity: .55; }
+.hud { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 1.2vw; padding: 0 2.2vw; background: #000; color: #EDE6D6; }
+.hud i { width: 1px; align-self: stretch; margin: 2vh 0; background: #5A5246; }
+.hud.top { top: 0; height: 7vh; padding-right: 130px; font-size: clamp(10px, 1.7vh, 16px); letter-spacing: .18em; text-transform: uppercase; color: #F69322; }
+.hud.top .place { color: #EDE6D6; }
+.hud .line { flex: 1; height: 1px; margin-left: 2vw; background: #4A4338; position: relative; }
+.hud .line b { position: absolute; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: #F69322; transform: translateX(-50%); }
+.hud.bot { bottom: 0; height: 14vh; }
+.hud strong { font: 400 clamp(31px, 8.4vh, 86px) / 1 var(--f-hud), sans-serif; color: #F69322; }
+.hud h2 { font: 400 clamp(19px, 4.7vh, 49px) / 1.1 var(--f-hud), sans-serif; letter-spacing: .03em; }
+.hud p { font: 500 clamp(12px, 2.4vh, 23px) / 1.3 var(--f-print), serif; color: #B9B0A0; white-space: nowrap; word-spacing: .16em; }
+.hud p .num { font-size: .92em; }
+.hud small { margin-left: auto; font: 400 clamp(9px, 1.5vh, 14px) var(--f-print), serif; letter-spacing: .2em; text-transform: uppercase; color: #7D7566; white-space: nowrap; }
+
+@keyframes paste { from { transform: translateX(-50%) translateY(-14px) rotate(-1.5deg); opacity: 0; } }
+
+.cover { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; justify-items: center; }
+.cover small { padding: 4px 16px; font: italic 18px var(--f-print), serif; color: #F5E9C4; background: rgba(0, 0, 0, .6); border-radius: 999px; }
+button { font: inherit; cursor: pointer; color: #2B2219; }
+.go, .again {
+  font: 400 clamp(18px, min(3.4vh, 5.6vw), 32px) var(--f-shout), sans-serif; padding: .5em 1.2em; max-width: calc(100vw - 32px);
+  background: #F5E9C4; border: 4px solid #2B2219; border-radius: 6px; box-shadow: 6px 7px 0 rgba(43, 34, 25, .35);
+  transition: transform .15s;
+}
+.go:hover, .again:hover { transform: translateY(-2px) rotate(-1deg); }
+.again { position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%); animation: paste .3s both; }
+.again:hover { transform: translateX(-50%) translateY(-2px) rotate(-1deg); }
+.ctl { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
+.ctl button { width: 44px; height: 44px; background: #F5E9C4; border: 3px solid #2B2219; border-radius: 6px; font-size: 16px; }
+button:focus-visible { outline: 3px solid #6E93D6; outline-offset: 3px; }
+
+.turn { display: none; }
+@media (orientation: portrait) {
+  .hud p { white-space: normal; }
+  .hud small { display: none; }
+  /* màn dọc: hình nằm giữa màn thay vì dính lên trên, lời nhắc xoay máy nằm riêng dưới thanh thời gian */
+  .stage, .grain { top: 50%; transform: translate(-50%, -50%); }
+  .hud.top .place, .hud.top i { display: none; }
+  .turn { display: block; position: absolute; top: calc(7vh + 14px); left: 0; right: 0; text-align: center; font: italic 14px var(--f-print), serif; color: #F5E9C4; }
+}
+/* điện thoại nằm ngang: thanh trên quá mỏng cho hai nút, dời xuống góc phải thanh dưới */
+@media (orientation: landscape) and (max-height: 520px) {
+  .ctl { top: auto; bottom: calc(7vh - 20px); right: max(12px, env(safe-area-inset-right)); }
+  .ctl button { width: 40px; height: 40px; }
+  .hud.top { padding-right: 2.2vw; }
+  .hud small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .again { animation: none; } }
+
+/* hình dán (chương 14): cùng một hình vẽ ba lần, hai bản dưới bị ép thành bóng và viền trắng */
+.st-edge, .st-edge * { fill: #fff !important; stroke: #fff !important; stroke-width: 20px !important; stroke-linejoin: round; stroke-linecap: round; }
+.st-sh { opacity: .16; }
+.st-sh, .st-sh * { fill: #1B2A4A !important; stroke: #1B2A4A !important; stroke-width: 20px !important; stroke-linejoin: round; stroke-linecap: round; }
+
+/* quầng sáng của HUD (chương 4): bản sao của lớp nét, ép nét rộng ra */
+.hd-halo * { stroke-width: 9px !important; }
+.hd-halo text { display: none; }
