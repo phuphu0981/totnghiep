@@ -42,7 +42,7 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
   const models = await load((a, b) => progress(a / b));
   if (gone()) return null;
   const gl = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
-  let sharp = Math.min(devicePixelRatio, few ? 1.5 : 2), slow = 0, beat = 0.016, veiled = 0; // veiled: số khung đã vẽ từ lúc thiệp mở
+  let sharp = Math.min(devicePixelRatio, few ? 1.5 : 2), slow = 0, beat = 0.016, veiled = 0; // veiled: số giây đã vẽ từ lúc thiệp mở
   gl.shadowMap.enabled = true;
   gl.shadowMap.type = T.PCFShadowMap;
   gl.shadowMap.autoUpdate = false; // bóng đổ vẽ cách khung cho nhẹ
@@ -50,7 +50,7 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
   scene.fog = fog;
   const air = new T.HemisphereLight("#fff", "#fff", 2), sun = new T.DirectionalLight("#fff", 2.5);
   sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(2048);
+  sun.shadow.mapSize.setScalar(few ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -37, right: 37, top: 37, bottom: -37, near: 5, far: 130 });
   sun.shadow.normalBias = 0.06;
   sun.shadow.radius = 2.5;
@@ -177,7 +177,7 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
 
   const pos = me.root.position, held = new Set<string>(), off = new AbortController(), sig = { signal: off.signal };
   let playing = false, goal: T.Vector3 | null = null, stuck = 0, vy = 0, fall = 0, pace = 0, step = 0, cheer = -9, t = 0, began = 0, last = performance.now(), raf = 0;
-  let yaw = 0.06, pitch = 0.13, dist = 8, zoom = 7.5, dragged = -9, near = false, odd = false, still = 0, own = false; // still: đứng yên bao lâu, own: người chơi vừa tự xoay máy quay
+  let yaw = 0.06, pitch = 0.13, dist = 8, zoom = 7.5, dragged = -9, near = false, ticks = 0, still = 0, own = false; // still: đứng yên bao lâu, own: người chơi vừa tự xoay máy quay
   const bonkV = new T.Vector3();
   let mapOn = false, mapK = 0, mapYaw = 0.4, mapDist = 150, mapPitch = 0.3; // đủ xa và đủ thấp để thấy cả dãy núi phía bên kia lẫn đáy đảo
   let riding = false, view = 0, boostTill = 0, tootAt = 0, clackAt = 0, auto = false, aside = false, nextLine = 0, moveNow = 0, quackAt = 0, gustT = -99, gustAt = 35, swingA = 0, creakSide = 0;
@@ -490,13 +490,13 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
     if (playing) music(tune[0], tune[1], t - began, t - began + real, 0.12);
     t += real;
     // thiệp đang che: vẽ một giây cho có nền rồi đứng hình, nhường máy cho video; cũng không tính vào chuyện hạ độ nét
-    veiled = document.querySelector("dialog[open]") ? veiled + 1 : 0;
+    veiled = document.querySelector("dialog[open]") ? veiled + dt : 0;
     if (veiled) { beat = 0.016; slow = 0; }
-    if (veiled > 60) return;
-    // máy yếu: khung hình trung bình cứ dưới 51 fps thì giảm dần độ nét
+    if (veiled > 1) return;
+    // máy yếu: khung hình trung bình cứ dưới 51 fps thì giảm dần độ nét; tính theo giây chứ không theo khung, máy càng giật càng phải hạ nhanh
     beat += (Math.min(real, 0.05) - beat) * 0.03;
-    slow = beat > 0.0195 ? slow + 1 : 0;
-    if (slow > 70 && sharp > 0.6) { slow = 0; beat = 0.016; sharp *= 0.88; fit(); }
+    slow = beat > 0.0195 ? slow + dt : 0;
+    if (slow > 1.2 && sharp > 0.6) { slow = 0; sharp = Math.max(0.55, sharp * (beat > 0.03 ? 0.7 : 0.88)); beat = 0.016; fit(); }
     const ease = (k: number) => 1 - Math.exp(-k * dt);
 
     // giờ trong ngày trôi từ từ; kỷ niệm "tấm bằng" mượn trời đêm một lúc
@@ -776,7 +776,7 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
       }
     }
     pals.forEach((p) => (p.c.root.visible = !!film || cam.position.distanceTo(probe.copy(p.c.root.position).setY(p.c.root.position.y + 1)) > 2.7)); // bạn đi cùng không đứng che ống kính
-    gl.shadowMap.needsUpdate = odd = !odd;
+    gl.shadowMap.needsUpdate = ++ticks % (few ? 3 : 2) === 0;
     post.render(dt);
     tag(tags.me, me, 1.85 * (who.friends[0].look.size)); tag(tags.phu, phu, 2.1);
     const by = line >= 0 ? talkNow[line][0] : "phu", pal = by[0] === "p" && by !== "phu" ? pals[+by.slice(1) - 1]?.c : undefined; // ai đang nói thì bong bóng nằm trên đầu người đó

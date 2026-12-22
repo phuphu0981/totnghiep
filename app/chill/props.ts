@@ -272,7 +272,7 @@ function ground() {
   });
   const roots = new T.Mesh(mergeGeometries(dangle), lam("#fff", { vertexColors: true }));
   const out = new T.Group();
-  out.add(m, new T.Mesh(hem, lam("#fff", { vertexColors: true })), roots, scatter(ball, lam("#fff"), [...stones, ...rocks]));
+  out.add(m, new T.Mesh(hem, lam("#fff", { vertexColors: true })), roots, scatter(new T.SphereGeometry(1, 12, 6), lam("#fff"), [...stones, ...rocks])); // hàng trăm viên đá dẹt, cầu mịn như `ball` thì phí
   return out;
 }
 

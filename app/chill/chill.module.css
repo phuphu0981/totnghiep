@@ -98,6 +98,7 @@
 /* ---- thiệp mời: giấy ngà, khung viền đôi, dấu mộc cam UTT */
 .card { --line: #d9b77e; --deep: #b85d00; margin: auto; width: min(1040px, calc(100vw - 16px)); max-width: none; max-height: calc(100dvh - 16px); padding: 0; overflow: visible; color: var(--ink); background: none; border: 0; }
 .card::backdrop { background: linear-gradient(#0a0912 0 8vh, transparent 8vh calc(100% - 8vh), #0a0912 calc(100% - 8vh)), radial-gradient(circle at 50% 42%, rgba(40, 30, 70, .35), rgba(8, 9, 24, .85) 85%); backdrop-filter: blur(3px); animation: dim 1.2s ease-out both; }
+@media (pointer: coarse) { .card::backdrop { backdrop-filter: none; } } /* điện thoại phải tính lại lớp mờ này ở mọi khung */
 @keyframes dim { from { opacity: 0; } }
 /* ---- thiệp dạng sớ: hai trục gỗ son, giấy dó trải ra từ giữa */
 .scroll { --roll: 1.15s cubic-bezier(.3, .85, .25, 1); position: relative; padding: 0 22px; }
