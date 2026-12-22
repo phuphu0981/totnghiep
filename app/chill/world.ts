@@ -42,7 +42,7 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
   const models = await load((a, b) => progress(a / b));
   if (gone()) return null;
   const gl = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
-  let sharp = Math.min(devicePixelRatio, few ? 1.5 : 2), slow = 0, beat = 0.016;
+  let sharp = Math.min(devicePixelRatio, few ? 1.5 : 2), slow = 0, beat = 0.016, veiled = 0; // veiled: số khung đã vẽ từ lúc thiệp mở
   gl.shadowMap.enabled = true;
   gl.shadowMap.type = T.PCFShadowMap;
   gl.shadowMap.autoUpdate = false; // bóng đổ vẽ cách khung cho nhẹ
@@ -431,7 +431,7 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
 
   const fit = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    gl.setPixelRatio(sharp); gl.setSize(w, h, false); post.setPixelRatio(sharp); post.setSize(w, h);
+    veiled = 0; gl.setPixelRatio(sharp); gl.setSize(w, h, false); post.setPixelRatio(sharp); post.setSize(w, h);
     bloom.setSize((w * sharp) / 2, (h * sharp) / 2); // quầng sáng vốn mờ, tính ở nửa độ nét là đủ
     cam.aspect = w / h; cam.fov = w < h ? 58 : 44; cam.updateProjectionMatrix();
   };
@@ -487,6 +487,10 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
     const tune = tod > 1.5 ? (["lofiNight", 72] as const) : (["lofi", 72] as const), rhythm = ((t - began) * tune[1] * 2) / 60; // nhảy theo nhịp nhạc, gấp đôi cho rộn ràng
     if (playing) music(tune[0], tune[1], t - began, t - began + real, 0.12);
     t += real;
+    // thiệp đang che: vẽ một giây cho có nền rồi đứng hình, nhường máy cho video; cũng không tính vào chuyện hạ độ nét
+    veiled = document.querySelector("dialog[open]") ? veiled + 1 : 0;
+    if (veiled) { beat = 0.016; slow = 0; }
+    if (veiled > 60) return;
     // máy yếu: khung hình trung bình cứ dưới 51 fps thì giảm dần độ nét
     beat += (Math.min(real, 0.05) - beat) * 0.03;
     slow = beat > 0.0195 ? slow + 1 : 0;
