@@ -624,9 +624,11 @@ export const petals = () => {
   return m;
 };
 
-export function build(scene: T.Scene, few: boolean, text: [string, string, string], font: string) {
+/** Nhường luồng chính một nhịp, để thiệp và mèo vẫn chuyển động trong lúc dựng đảo. */
+export const breath = () => new Promise<void>((done) => setTimeout(done));
+export async function build(scene: T.Scene, few: boolean, text: [string, string, string], font: string) {
   const moving = { spin: [] as T.Object3D[], ducks: [] as T.Object3D[], balloons: [] as T.Object3D[], kites: [] as T.Object3D[] };
-  scene.add(ground(), grass(few ? 15000 : 58000), flowers(few), trees(few), farm(moving.spin), pond(moving.ducks), corner(moving.balloons, text, font), kitesUp(moving.kites));
+  for (const part of [() => ground(), () => grass(few ? 15000 : 58000), () => flowers(few), () => trees(few), () => farm(moving.spin), () => pond(moving.ducks), () => corner(moving.balloons, text, font), () => kitesUp(moving.kites)]) { scene.add(part()); await breath(); }
   return moving;
 }
 

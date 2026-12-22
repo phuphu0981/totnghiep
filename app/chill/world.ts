@@ -8,7 +8,7 @@ import { music, sfx, sparkle } from "../sound.ts";
 import { say, type Cast, type Luc } from "./guest.ts";
 import { life, load, type Pet } from "./life.ts";
 import { BENCH, DOCK, FOX, LAMPS, LANTERN, PHU, POND, RAIL, SEAT, SIGN, STARS, START, SWING, TALK, TOWER, TREES, WATER, arrived, bearing, blocked, plan, underTrain, floor, height, inHouse, rng, walk, type P } from "./map.ts";
-import { build, capOf, chibi, clock, dance, dim, grove, petals, type Chibi } from "./props.ts";
+import { breath, build, capOf, chibi, clock, dance, dim, grove, petals, type Chibi } from "./props.ts";
 import { CloudPass } from "./clouds.ts";
 import { mood, setTime, sky } from "./sky.ts";
 import { BENCH_TALE, BONK, CHATTER, CHATTER_GROUP, CHEER, PARTY_GROUP, RIDE_GROUP, RIDE_TALE, SWING_TALE, WOLF_GROUP, WOLF_QUIP, IDS, INTRO, ITEMS, SKY, after, lines, pick, type ItemId, type Line, type Step } from "./story.ts";
@@ -57,8 +57,10 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
   scene.add(air, sun);
 
   const font = getComputedStyle(document.documentElement).getPropertyValue("--f-shout") || "sans-serif";
-  const moving = build(scene, few, ["Chúc mừng tốt nghiệp", EVENT.name, `UTT · ${EVENT.date.split(", ").pop()}`], font), heaven = sky(gl, scene, few);
+  const moving = await build(scene, few, ["Chúc mừng tốt nghiệp", EVENT.name, `UTT · ${EVENT.date.split(", ").pop()}`], font), heaven = sky(gl, scene, few);
+  await breath();
   heaven.groves.forEach((g) => grove(g, few));
+  await breath();
   const me = chibi(who.friends[0].look), phu = chibi({ hair: "#2E211A", shirt: "#28304f", pants: "#28304f", gown: true });
   const pals = who.friends.slice(1).map((f) => ({ c: chibi(f.look), pace: 0, step: 0, lost: 0 }));
   me.root.position.set(START[0], height(...START), START[1]);
@@ -781,7 +783,9 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
     tag(tags.bubble, by === "me" ? me : pal ?? phu, by === "me" || pal ? 2.15 : 2.35);
     pals.forEach((p, i) => tags.friends[i] && tag(tags.friends[i], p.c, 1.85));
   }
-  raf = requestAnimationFrame(frame);
+  // biên dịch shader song song trước khi vẽ khung đầu, không thì trang đứng hình vài giây; phải chọn đúng nơi vẽ thì three mới dựng đúng bản
+  gl.setRenderTarget(target); const warmed = gl.compileAsync(scene, cam); gl.setRenderTarget(null); await warmed;
+  last = performance.now(); raf = requestAnimationFrame(frame);
 
   const api = {
     start() { playing = true; began = t; pitch = 0.2; canvas.focus(); on({ luc }); if (!calm) intro(); },
