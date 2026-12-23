@@ -45,10 +45,10 @@
 .cover button:hover:enabled { transform: translateY(-2px); box-shadow: 0 7px 0 #d99a2b, 0 14px 26px rgba(20, 40, 70, .34); }
 .cover button:active:enabled { transform: translateY(4px); box-shadow: 0 1px 0 #d99a2b; }
 .cover button:disabled { cursor: progress; background: #f4e6bd; box-shadow: 0 5px 0 #c9b78a; }
-.cover .skip { margin-top: 16px; padding: 8px 16px; font-size: 17px; color: #fff; background: none; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; text-shadow: inherit; }
+.cover .skip { margin-top: 14px; padding: 10px 16px; font-size: 17px; color: #fff; background: none; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; text-shadow: inherit; }
 .cover .skip:hover:enabled, .cover .skip:active:enabled { box-shadow: none; transform: none; }
 
-.credit { margin-top: 4px; font-size: 14px; color: #fff; text-underline-offset: 3px; }
+.credit { margin-top: 0; padding: 6px 12px; font-size: 14px; color: #fff; text-underline-offset: 3px; }
 
 .bar { position: absolute; z-index: 2; top: max(14px, env(safe-area-inset-top)); right: 14px; display: flex; gap: 8px; }
 .bar button { width: 46px; height: 46px; font-size: 20px; line-height: 1; background: var(--paper); border-radius: 50%; box-shadow: 0 3px 0 #d8cdb4, 0 6px 14px rgba(20, 40, 60, .22); }
@@ -97,18 +97,21 @@
 
 /* ---- thiệp mời: giấy ngà, khung viền đôi, dấu mộc cam UTT */
 .card { --f-print: var(--f-bodoni); --f-shout: var(--f-plate); --line: #d9b77e; --deep: #b85d00; margin: auto; width: min(1040px, calc(100vw - 16px)); max-width: none; max-height: calc(100dvh - 16px); padding: 0; overflow: visible; color: var(--ink); background: none; border: 0; }
-.card::backdrop { background: linear-gradient(#0a0912 0 8vh, transparent 8vh calc(100% - 8vh), #0a0912 calc(100% - 8vh)), radial-gradient(circle at 50% 42%, rgba(40, 30, 70, .35), rgba(8, 9, 24, .85) 85%); backdrop-filter: blur(3px); animation: dim 1.2s ease-out both; }
-@media (pointer: coarse) { .card::backdrop { backdrop-filter: none; } } /* điện thoại phải tính lại lớp mờ này ở mọi khung */
+.card::backdrop { background: linear-gradient(#0a0912 0 8vh, transparent 8vh calc(100% - 8vh), #0a0912 calc(100% - 8vh)), radial-gradient(circle at 50% 42%, rgba(40, 30, 70, .35), rgba(8, 9, 24, .85) 85%); animation: dim 1.2s ease-out both; }
+/* không làm mờ nền: máy tính phải tính lại lớp mờ ở mọi khung, thiệp mở ra chỉ còn 11 fps. Màn bìa phía sau cũng đứng yên */
+.game:has(.card[open]) .cover::after, .game:has(.card[open]) .cover * { animation-play-state: paused; }
 @keyframes dim { from { opacity: 0; } }
 /* ---- thiệp dạng sớ: hai trục gỗ son, giấy dó trải ra từ giữa */
 .scroll { --roll: 1.15s cubic-bezier(.3, .85, .25, 1); position: relative; padding: 0 22px; }
-.rod { position: absolute; z-index: 3; top: -16px; bottom: -16px; width: 28px; border-radius: 14px; background: linear-gradient(90deg, #4a160b, #8f3520 28%, #d8714a 48%, #a8432b 62%, #4a160b); box-shadow: 0 10px 24px rgba(20, 8, 4, .45); }
+/* khung đo cỡ thiệp (cqw, cqh) để hai trục trượt bằng translate, không dời bố cục */
+.rods { position: absolute; z-index: 3; inset: 0; container-type: size; pointer-events: none; }
+.rod { position: absolute; top: -16px; bottom: -16px; width: 28px; border-radius: 14px; background: linear-gradient(90deg, #4a160b, #8f3520 28%, #d8714a 48%, #a8432b 62%, #4a160b); box-shadow: 0 10px 24px rgba(20, 8, 4, .45); }
 .rod::before, .rod::after { content: ""; position: absolute; left: 50%; width: 38px; height: 20px; margin-left: -19px; border-radius: 10px; background: radial-gradient(circle at 40% 35%, #fff2b8, #d9a23a 55%, #7a4d0e); box-shadow: 0 2px 4px rgba(0, 0, 0, .35); }
 .rod::before { top: -12px; } .rod::after { bottom: -12px; }
 .rod[data-side="a"] { left: 0; animation: rodA var(--roll) both; }
 .rod[data-side="b"] { right: 0; animation: rodB var(--roll) both; }
-@keyframes rodA { from { left: calc(50% - 14px); } }
-@keyframes rodB { from { right: calc(50% - 14px); } }
+@keyframes rodA { from { translate: calc(50cqw - 14px); } }
+@keyframes rodB { from { translate: calc(14px - 50cqw); } }
 /* .paper là khung đứng yên (hoa văn góc, nút đóng); .sheet bên trong mới cuộn */
 .sheet { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); max-height: calc((100dvh - 48px) / var(--z, 1)); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .slim { display: none; }
@@ -146,6 +149,7 @@
 .invite { position: relative; padding: 34px 30px 24px 44px; text-align: center; font-size: 17px; line-height: 1.45; font-weight: 600; }
 .invite > div > * { position: relative; z-index: 1; margin: 0; }
 .close { position: absolute !important; z-index: 4; top: 26px; right: 28px; display: grid; place-items: center; width: 38px; height: 38px; font-size: 18px; color: #8a6d50; background: #fffaf0; border-radius: 50%; box-shadow: 0 2px 0 var(--line), 0 0 0 1.5px var(--line); }
+@media (pointer: coarse) { .auto, .toast button { position: relative; } .close::after, .auto::after, .toast button::after { content: ""; position: absolute; inset: -8px; } } /* vùng chạm rộng hơn hình */
 .close:hover { color: var(--ink); background: #fff3de; }
 /* khung bên phải: ảnh, video, hoặc Phú nhảy trên sân khấu nhỏ */
 .stage { position: relative; z-index: 4; display: grid; margin: 30px 30px 30px 6px; min-height: 420px; overflow: hidden; border-radius: 18px; background: radial-gradient(70% 55% at 50% 30%, #fff5d8, #f6d9a6 60%, #e9b97a); box-shadow: inset 0 0 0 3px #fff6e2, inset 0 0 0 5px var(--line), 0 10px 24px rgba(120, 70, 20, .2); }
@@ -258,7 +262,7 @@
   .rod::before, .rod::after { top: 50%; left: auto; width: 20px; height: 34px; margin: -17px 0 0; }
   .rod::before { left: -10px; } .rod::after { right: -10px; bottom: auto; }
   .rod[data-side="a"] { top: 0; left: -8px; animation-name: rodV; } .rod[data-side="b"] { bottom: 0; right: -8px; animation-name: rodW; }
-  @keyframes rodV { from { top: calc(50% - 13px); } } @keyframes rodW { from { bottom: calc(50% - 13px); } }
+  @keyframes rodV { from { translate: 0 calc(50cqh - 13px); } } @keyframes rodW { from { translate: 0 calc(13px - 50cqh); } }
   .paper { animation-name: unrollV; }
   .sheet { grid-template-columns: 1fr; max-height: calc(100dvh - 56px); }
   @keyframes unrollV { from { clip-path: inset(50% 0 50% 0); } to { clip-path: inset(0 0 0 0); } }
@@ -323,7 +327,7 @@
 .cover::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); mix-blend-mode: overlay; opacity: .28; animation: grain .6s steps(4) infinite; }
 @keyframes grain { 25% { background-position: -40px 20px; } 50% { background-position: 30px -30px; } 75% { background-position: -20px -50px; } }
 .cover h1 { animation: title 2.4s cubic-bezier(.2, .7, .2, 1) both; }
-@keyframes title { from { opacity: 0; letter-spacing: .25em; filter: blur(6px); } }
+@keyframes title { from { opacity: 0; scale: 1.06; } }
 .cover .sub { display: grid; align-content: end; min-height: 2.8em; max-width: min(56ch, 88vw); margin-top: auto; font: italic 600 clamp(15px, 1.7vw, 20px)/1.4 var(--f-talk), sans-serif; letter-spacing: .02em; animation: sub 5.2s ease-in-out both; }
 @keyframes sub { 0%, 100% { opacity: 0; transform: translateY(8px); } 12%, 85% { opacity: .95; transform: none; } }
 .invite > div > * { animation: reveal .9s calc(.9s + var(--i, 0) * .13s) cubic-bezier(.2, .7, .2, 1) both; }
@@ -353,8 +357,8 @@
   .cover p { margin-top: 4px; max-width: 60ch; font-size: 15px; }
   .cover .call { font-size: 18px; }
   .cover button { padding: 8px 26px 7px; font-size: 17px; }
-  .cover .skip { margin-top: 6px; padding: 4px 12px; font-size: 14px; }
-  .cover .credit { margin-top: 2px; font-size: 11px; }
+  .cover .skip { margin-top: 4px; padding: 9px 14px; font-size: 14px; }
+  .cover .credit { margin-top: 0; padding: 4px 12px; font-size: 11px; }
   .cover .sub { position: absolute; top: calc(9vh + 10px); right: 16px; display: block; min-height: 0; max-width: 36ch; margin: 0; font-size: 13px; text-align: right; }
   .cover > button:not(.skip) { margin-top: auto; }
   .bar { top: max(8px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); gap: 6px; }

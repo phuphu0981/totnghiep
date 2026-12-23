@@ -179,7 +179,7 @@ function Invite({ who, media, clip, busy, close }: { who: Cast; media: string; c
   const yes = <><I.Check />{done ? "Đã xác nhận · gửi lại" : `${cap(who.me)} sẽ tới`}</>;
   return (
     <div className={css.scroll}>
-      <i className={css.rod} data-side="a" aria-hidden />
+      <div className={css.rods} aria-hidden><i className={css.rod} data-side="a" /><i className={css.rod} data-side="b" /></div>
       <div className={css.paper}>
         {(["tl", "tr", "bl", "br"] as const).map((c) => <I.Corner key={c} className={css.corner} data-c={c} />)}
         <button className={css.close} onClick={close} aria-label="Đóng thiệp"><I.Close /></button>
@@ -219,7 +219,6 @@ function Invite({ who, media, clip, busy, close }: { who: Cast; media: string; c
         </div>
         {burst > 0 && <div key={burst} className={css.confetti} aria-hidden>{Array.from({ length: 44 }, (_, i) => <i key={i} style={{ "--x": `${Math.cos(i * 2.4) * (120 + (i * 37) % 260)}px`, "--y": `${-120 - (i * 53) % 300}px`, "--r": `${(i * 97) % 720 - 360}deg`, "--d": `${(i % 7) * 0.04}s`, "--c": ["#f69322", "#ffd65a", "#ff8fa8", "#7cc6d8", "#8fd06a", "#b98aff"][i % 6] } as React.CSSProperties} />)}</div>}
       </div>
-      <i className={css.rod} data-side="b" aria-hidden />
     </div>
   );
 }
