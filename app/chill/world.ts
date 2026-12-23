@@ -175,7 +175,7 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
   grade.uniforms.night = mood.night; grade.uniforms.dusk = mood.dusk;
   post.addPass(clouds); post.addPass(bloom); post.addPass(grade);
 
-  const pos = me.root.position, held = new Set<string>(), off = new AbortController(), sig = { signal: off.signal };
+  const pos = me.root.position, held = new Set<string>(), joy = { x: 0, y: 0, live: false }, off = new AbortController(), sig = { signal: off.signal };
   let playing = false, goal: T.Vector3 | null = null, stuck = 0, vy = 0, fall = 0, pace = 0, step = 0, cheer = -9, t = 0, began = 0, last = performance.now(), raf = 0;
   let yaw = 0.06, pitch = 0.13, dist = 8, zoom = 7.5, dragged = -9, near = false, ticks = 0, still = 0, own = false; // still: đứng yên bao lâu, own: người chơi vừa tự xoay máy quay
   const bonkV = new T.Vector3();
@@ -190,7 +190,8 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
   // ---- hoạt cảnh: trong lúc chiếu thì máy quay theo phim, người chơi chưa điều khiển
   type Film = { t0: number; dur: number; skip: boolean; shot: (s: number, dt: number) => void; done: () => void };
   let film: Film | null = null;
-  const roll = (dur: number, skip: boolean, shot: Film["shot"], done: () => void) => { held.clear(); goal = null; pace = 0; film = { t0: t, dur, skip, shot, done }; on({ film: true, prompt: "" }); prompt = ""; };
+  const halt = () => { held.clear(); joy.x = joy.y = 0; joy.live = false; }; // nhả hết phím và cần điều khiển: phải chạm lại cần mới đi tiếp
+  const roll = (dur: number, skip: boolean, shot: Film["shot"], done: () => void) => { halt(); goal = null; pace = 0; film = { t0: t, dur, skip, shot, done }; on({ film: true, prompt: "" }); prompt = ""; };
   const cut = () => { const f = film; film = null; on({ film: false, caption: "" }); f?.done(); };
   const eye = new T.Vector3(), see = new T.Vector3();
   const frameAt = (px: number, py: number, pz: number, lx: number, ly: number, lz: number) => { eye.set(px, py, pz); see.set(lx, ly, lz); };
@@ -321,7 +322,7 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
   const visit = (to: P, then: () => void) => { phuGo = { to, then }; phuHome = false; phuSit = null; if (near) { near = false; if (line >= 0) hush(); } };
   const goHome = () => { if (phuHome && !phuGo) return; if (aside) hush(); visit(PHU, () => { phuHome = true; }); };
   const sit = (where: "bench" | "swing") => {
-    seated = true; perch = where; goal = null; held.clear(); setAuto(false); own = false; pitch = -0.05; sfx.thunk();
+    seated = true; perch = where; goal = null; halt(); setAuto(false); own = false; pitch = -0.05; sfx.thunk();
     if (where === "bench") { const [x, z] = side(-0.42); pos.set(x, height(...BENCH) + 0.14, z); me.root.rotation.y = SEAT; yaw = SEAT + Math.PI; }
     else { me.root.rotation.y = alive.swing.root.rotation.y; yaw = me.root.rotation.y + Math.PI + 0.5; sfx.creak(); }
     if (line >= 0 && !aside) hush();
@@ -335,7 +336,7 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
     goHome();
   };
   // lên tàu: ngồi nóc toa, Phú nhảy lên ngồi cùng
-  const board = () => { setAuto(false); own = false; seated = true; perch = "train"; riding = true; goal = null; held.clear(); view = 0; phuGo = null; phuHome = false; phuSit = "train"; sfx.toot(); sfx.thunk(); if (line >= 0) hush(); near = false; tale(group ? RIDE_GROUP : any(RIDE_TALE)); on({ ride: true, view }); };
+  const board = () => { setAuto(false); own = false; seated = true; perch = "train"; riding = true; goal = null; halt(); view = 0; phuGo = null; phuHome = false; phuSit = "train"; sfx.toot(); sfx.thunk(); if (line >= 0) hush(); near = false; tale(group ? RIDE_GROUP : any(RIDE_TALE)); on({ ride: true, view }); };
   const alight = () => {
     const a = Math.atan2(pos.z, pos.x);
     for (const r of [RAIL.r - 2.3, RAIL.r - 3.4, RAIL.r - 4.6]) { pos.set(Math.cos(a) * r, 0, Math.sin(a) * r); if (!blocked(pos.x, pos.z)) break; }
@@ -344,7 +345,7 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
     phuSit = null; phuGo = null; phuHome = true; phu.root.position.set(PHU[0], height(...PHU), PHU[1]);
     on({ ride: false });
   };
-  const toggleMap = () => { mapOn = !mapOn; held.clear(); goal = null; if (mapOn) { setAuto(false); dragged = -9; } on({ map: mapOn }); };
+  const toggleMap = () => { mapOn = !mapOn; halt(); goal = null; if (mapOn) { setAuto(false); dragged = -9; } on({ map: mapOn }); };
   const setAuto = (v: boolean) => { if (auto === v) return; auto = v; on({ auto: v }); if (v) { if (riding) alight(); else if (seated) stand(); } };
   const stroke = (p: Pet) => ({ label: `Vuốt ve ${p.name}`, go: () => { p.hop = t; sfx[p.cry](); sfx.ding(); toast(p.say); } });
   function spotNow(): Spot | null {
@@ -402,7 +403,7 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
     else if (e.code === "KeyV" && !e.repeat && riding) turnView();
   }, sig);
   addEventListener("keyup", (e) => held.delete(e.code), sig);
-  addEventListener("blur", () => held.clear(), sig);
+  addEventListener("blur", halt, sig);
   // một ngón hay chuột: chạm để đi, kéo để xoay; hai ngón hay con lăn: phóng to nhỏ
   const fingers = new Map<number, { x: number; y: number }>();
   let moved = 0;
@@ -425,7 +426,7 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
     const b = canvas.getBoundingClientRect(), hit = new T.Vector3();
     ray.setFromCamera(new T.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), cam);
     if (ray.ray.distanceToPoint(phu.root.position.clone().setY(phu.root.position.y + 0.8)) < 0.7) { if (near) act(); else goal = phu.root.position.clone(); }
-    else if (ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -floor(pos.x, pos.z)), hit) && hit.distanceTo(pos) < 60) goal = hit;
+    else if (e.pointerType !== "touch" && ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -floor(pos.x, pos.z)), hit) && hit.distanceTo(pos) < 60) goal = hit;
     if (goal) { setAuto(false); if (seated) stand(); ring.position.set(goal.x, floor(goal.x, goal.z) + 0.06, goal.z); stuck = 0; }
   }, sig);
   canvas.addEventListener("pointercancel", (e) => fingers.delete(e.pointerId), sig);
@@ -512,6 +513,7 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
     // đi: phím theo hướng máy quay, hoặc tới chỗ vừa chạm
     let mx = 0, mz = 0;
     for (const k of held) if (KEYS[k]) { mx += KEYS[k][0]; mz += KEYS[k][1]; }
+    mx += joy.x; mz += joy.y;
     let vx = mx * Math.cos(yaw) - mz * Math.sin(yaw), vz = -mx * Math.sin(yaw) - mz * Math.cos(yaw);
     const bonked = t - bonkT; // bị tàu hất thì chưa tự đi được
     if (bonked < BONKED) { held.clear(); goal = null; vx = vz = 0; }
@@ -524,7 +526,7 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
     }
     if (goal) { vx = goal.x - pos.x; vz = goal.z - pos.z; if (arrived([pos.x, pos.z], [goal.x, goal.z], [phu.root.position.x, phu.root.position.z]) || stuck > 0.35) { goal = null; vx = vz = 0; } }
     if (riding || mapOn) { vx = vz = 0; goal = null; }
-    const len = Math.hypot(vx, vz), run = held.has("ShiftLeft") || held.has("ShiftRight") || (goal && (len > 7 || auto));
+    const len = Math.hypot(vx, vz), run = held.has("ShiftLeft") || held.has("ShiftRight") || Math.hypot(joy.x, joy.y) > 0.85 || (goal && (len > 7 || auto));
     pace += ((len > 0.01 ? (run ? 5.4 : 3.1) : 0) - pace) * ease(12);
     if (len > 0.01) {
       still = 0; own = false; gaze = -9;
@@ -792,6 +794,14 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
   const api = {
     start() { playing = true; began = t; pitch = 0.2; canvas.focus(); on({ luc }); if (!calm) intro(); },
     next, act, look, setLuc, jump, dash,
+    /** Cần điều khiển trên điện thoại: x sang phải, y lên trên, độ dài tối đa 1; start là lúc vừa đặt ngón tay. */
+    stick(x: number, y: number, start = false) {
+      if (start) joy.live = playing && !film && !riding && !mapOn;
+      if (!joy.live) return;
+      if (Math.hypot(x, y) < 0.15) { joy.x = joy.y = 0; return; }
+      joy.x = x; joy.y = y; goal = null; setAuto(false);
+      if (seated) stand();
+    },
     auto() { setAuto(!auto); },
     map() { if (!film) toggleMap(); },
     boost() { boostTill = t + 3; },

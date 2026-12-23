@@ -6,6 +6,7 @@ import { ANON, cap, say, type Cast, type Luc } from "./guest.ts";
 import Dancer from "./Dancer.tsx";
 import Loading from "./Loading.tsx";
 import Meo from "./Meo.tsx";
+import Phone from "./Phone.tsx";
 import * as I from "./icons.tsx";
 import { STARS } from "./map.ts";
 import { hush, setVoiceMuted, speak, warm } from "./voice.ts";
@@ -57,8 +58,8 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
   // phụ đề lời chúc đổi mỗi 5 giây khi còn ở màn bìa
   useEffect(() => { if (state !== "ready" || veil) return; const t = setInterval(() => setWish((w) => (w + 1) % WISHES.length), 5200); return () => clearInterval(t); }, [state, veil]);
   // điện thoại: vào chơi là bật toàn màn hình và khoá ngang (trình duyệt nào không cho thì có màn nhắc xoay máy)
-  const [fs, setFs] = useState(false), [canFs, setCanFs] = useState(false);
-  useEffect(() => { setCanFs(!!document.fullscreenEnabled); const on = () => setFs(!!document.fullscreenElement); document.addEventListener("fullscreenchange", on); return () => document.removeEventListener("fullscreenchange", on); }, []);
+  const [fs, setFs] = useState(false), [canFs, setCanFs] = useState(false), [phone, setPhone] = useState(false);
+  useEffect(() => { setPhone(matchMedia("(pointer: coarse)").matches); setCanFs(!!document.fullscreenEnabled); const on = () => setFs(!!document.fullscreenElement); document.addEventListener("fullscreenchange", on); return () => document.removeEventListener("fullscreenchange", on); }, []);
   const full = async (on = true, lock = true) => {
     try {
       if (!on) return await document.exitFullscreen();
@@ -78,12 +79,17 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
   const begin = () => { unlock(); warm(); if (matchMedia("(pointer: coarse)").matches) full(); world.current?.start(); setState("playing"); };
   const mute = () => { setMuted(!muted); setVoiceMuted(!muted); setMute(!muted); };
   const playing = state === "playing", calm = playing && !ui.film;
+  const times = (
+    <div className={css.times} role="radiogroup" aria-label="Giờ trong ngày">
+      {TIMES.map(([id, Icon, name]) => <button key={id} role="radio" aria-checked={ui.luc === id} aria-label={name} title={name} onClick={() => world.current?.setLuc(id)}><Icon /></button>)}
+    </div>
+  );
 
   return (
     <main className={css.game} data-luc={ui.luc} data-film={ui.film || undefined} data-cover={(!playing && !veil) || undefined} data-play={playing || undefined} data-map={ui.map || undefined}>
       <canvas ref={canvas} tabIndex={-1} aria-label="Hòn đảo 3D trên biển mây: đồng hoa, cối xay gió, đầm sen, tàu hoả và Phú đang tìm đồ tốt nghiệp" />
       <div ref={pins} className={css.pins} hidden />
-      {ui.map && <p className={css.maphint}>Bản đồ toàn cảnh · kéo để xoay, chụm hay cuộn để thu phóng · bấm lại nút bản đồ <span className={css.keys}>(<kbd>M</kbd>, <kbd>Esc</kbd>) </span>để quay về</p>}
+      {ui.map && <p className={css.maphint}>{phone ? "Kéo để xoay · chụm để thu phóng" : <>Bản đồ toàn cảnh · kéo để xoay, chụm hay cuộn để thu phóng · bấm lại nút bản đồ <span className={css.keys}>(<kbd>M</kbd>, <kbd>Esc</kbd>) </span>để quay về</>}</p>}
       <div className={css.tags} hidden={!playing}>
         <span ref={me} className={css.name}><b>{who.friends[0].name}</b></span>
         <span ref={phu} className={css.name}><b>{EVENT.name}{ui.step === "meet" && !ui.line && <i className={css.mark}>!</i>}{ui.step === "back" && !ui.line && <i className={css.mark}>?</i>}</b></span>
@@ -110,7 +116,8 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
         </div>
       )}
 
-      {calm && (
+      {calm && phone && <Phone ui={ui} world={world} goal={goalOf(ui.step, ui.got, ui.stars)} arrow={arrow} times={times} muted={muted} mute={mute} fs={fs} full={canFs ? () => full(!fs) : undefined} letter={open} />}
+      {calm && !phone && (
         <>
           {(ui.step === "hunt" || ui.step === "back") && (
             <ul className={css.quest} aria-label="Đồ cần tìm">
@@ -119,9 +126,7 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
             </ul>
           )}
           <div className={css.bar}>
-            <div className={css.times} role="radiogroup" aria-label="Giờ trong ngày">
-              {TIMES.map(([id, Icon, name]) => <button key={id} role="radio" aria-checked={ui.luc === id} aria-label={name} title={name} onClick={() => world.current?.setLuc(id)}><Icon /></button>)}
-            </div>
+            {times}
             <button onClick={() => world.current?.map()} aria-pressed={ui.map} aria-label={ui.map ? "Thoát bản đồ (M)" : "Bản đồ toàn cảnh (M)"} title={ui.map ? "Thoát bản đồ (M hoặc Esc)" : "Bản đồ toàn cảnh (M)"}><I.Map /></button>
             <button onClick={open} aria-label="Xem thiệp mời" title="Xem thiệp mời"><I.Letter /></button>
             {canFs && <button onClick={() => full(!fs)} aria-pressed={fs} aria-label={fs ? "Thoát toàn màn hình" : "Toàn màn hình"} title={fs ? "Thoát toàn màn hình" : "Toàn màn hình"}><I.Full /></button>}
@@ -139,9 +144,7 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
               </div>
             )}
             <div className={css.pad}>
-              {!ui.ride && <button className={css.touch} onClick={() => world.current?.jump()} aria-label="Nhảy"><I.Jump /></button>}
               {ui.prompt && (!ui.line || ui.prompt === "Đứng dậy" || ui.prompt === "Xuống tàu") && <button className={css.act} onClick={() => world.current?.act()}><kbd>E</kbd>{ui.prompt}</button>}
-              {!ui.ride && <button key={ui.dash} className={`${css.touch} ${css.dash}`} data-wait={ui.dash || undefined} onClick={() => world.current?.dash()} aria-label="Lướt"><I.Dash /></button>}
             </div>
             <p className={css.hint}>{MOVES.map(([k, v]) => <span key={k}><kbd>{k}</kbd> {v}</span>)}<b>Chạm để đi · Kéo để xoay, ngắm trời</b></p>
           </div>

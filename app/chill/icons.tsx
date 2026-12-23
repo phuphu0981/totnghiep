@@ -6,6 +6,8 @@ const Svg = ({ children, ...p }: SVGProps<SVGSVGElement> & { children: ReactNode
 );
 const WARM = "#ffd65a", CAM = "#f69322", PINK = "#ff9fb0";
 
+export const Gear = () => <Svg><path d="M4 7h9M18.5 7H20M4 17h1.5M11 17h9" /><circle cx="15.5" cy="7" r="2.6" fill={WARM} /><circle cx="8.3" cy="17" r="2.6" fill={WARM} /></Svg>;
+export const Hand = () => <Svg><path d="M8 12.5V6.3a1.6 1.6 0 0 1 3.2 0V11V4.6a1.6 1.6 0 0 1 3.2 0V11V6a1.6 1.6 0 0 1 3.2 0v8.2c0 3.8-2.3 6.3-5.8 6.3-2.6 0-4.1-1-5.4-3.2l-2.2-3.7a1.6 1.6 0 0 1 2.7-1.7Z" fill={WARM} fillOpacity={0.6} /></Svg>;
 export const Sun = () => <Svg><circle cx="12" cy="12" r="4.2" fill={WARM} /><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4" /></Svg>;
 export const Dusk = () => <Svg><path d="M5.5 16a6.5 6.5 0 0 1 13 0" fill={CAM} fillOpacity={0.55} /><path d="M3 16h18M6 19.5h12M12 4.5v2.2M5.2 8.2l1.5 1.5M18.8 8.2l-1.5 1.5" /></Svg>;
 export const Moon = () => <Svg><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z" fill={WARM} fillOpacity={0.7} /><path d="M17 3.5v2.4M15.8 4.7h2.4" strokeWidth={1.6} /></Svg>;

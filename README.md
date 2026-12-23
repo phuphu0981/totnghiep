@@ -127,7 +127,7 @@ Mỗi tên luôn ra cùng một nhân vật: màu tóc, kiểu tóc, màu áo, k
 
 ### Có gì trên đảo
 
-- Điều khiển: WASD hoặc phím mũi tên để đi, Shift chạy, Space nhảy, Q lướt, E trò chuyện và tương tác, F nhìn theo hoạt cảnh vừa báo. Trên điện thoại: chạm vào chỗ muốn tới, kéo để xoay và ngửa lên ngắm trời, nút nhảy và nút lướt ở đáy màn hình.
+- Điều khiển: WASD hoặc phím mũi tên để đi, Shift chạy, Space nhảy, Q lướt, E trò chuyện và tương tác, F nhìn theo hoạt cảnh vừa báo. Trên điện thoại (`Phone.tsx`) điều khiển kiểu MOBA: cần bên trái (đẩy hết cỡ là chạy), cụm nút tương tác, nhảy, lướt bên phải, kéo chỗ trống để xoay và ngửa lên ngắm trời; thông báo hiện nhỏ ở góc trên trái rồi tự tắt; giờ, bản đồ, thiệp, tiếng, toàn màn hình, tự chơi nằm trong nút cài đặt.
 - Nhiệm vụ duy nhất: lấy lại mũ cử nhân. Con cáo đội mũ bỏ chạy khi lại gần; lướt (nghỉ 1,4 giây giữa hai lần) trúng nó lúc đang chạy là vồ được mũ ngay. 12 ánh sao rải quanh đảo (`STARS` trong `map.ts`), không bắt buộc: nhặt liền tay thì thành chuỗi, nốt nhạc leo dần, đủ 12 thì có pháo hoa. Đáy màn hình có dòng mục tiêu, la bàn chỉ về con cáo (hoặc về Phú, hoặc ánh sao gần nhất) và số sao đã nhặt. Vồ cáo, tung mũ có tia lấp lánh và rung nhẹ trên điện thoại.
 - Nút **Auto** trên dòng mục tiêu: nhân vật tự đi gặp Phú, để cáo chạy thoát một lần rồi mới bay người vồ lấy mũ, mang mũ về, xem ăn mừng tới khi thiệp mở. Bấm lại, bấm phím đi hay chạm màn hình là chơi tay lại.
 - Ngồi ghế đá hay xích đu: Phú tự đi tới ngồi cạnh (xích đu thì cùng đung đưa, kẽo kẹt) và kể một chuyện ngắn; lời ở `BENCH_TALE`, `SWING_TALE` trong `story.ts`. E là đứng dậy, Phú đi về chỗ cũ.

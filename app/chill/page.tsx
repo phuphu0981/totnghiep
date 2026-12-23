@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import Chill from "./Chill";
 import { cast } from "./guest";
@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   title: "Gió cuốn mất mũ — cùng Phú tốt nghiệp",
   description: "Một hòn đảo nhỏ trên mây, gió cuốn mất mũ cử nhân của Phú ngay trước lễ tốt nghiệp. Vào tìm giúp nhé!",
 };
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" }; // tràn cả phần tai thỏ, nút tự né bằng safe-area
 
 async function Guest({ searchParams }: Pick<PageProps<"/chill">, "searchParams">) {
   return <Chill who={cast(await searchParams)} media={MEDIA ? `/${MEDIA}` : ""} />;
