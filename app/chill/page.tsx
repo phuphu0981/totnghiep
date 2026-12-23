@@ -15,7 +15,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" }; // tràn cả phần tai thỏ, nút tự né bằng safe-area
 
 async function Guest({ searchParams }: Pick<PageProps<"/chill">, "searchParams">) {
-  return <Chill who={cast(await searchParams)} media={MEDIA ? `/${MEDIA}` : ""} />;
+  const who = cast(await searchParams);
+  return <Chill key={JSON.stringify(who)} who={who} media={MEDIA ? `/${MEDIA}` : ""} />;
 }
 
 // Ví dụ: /chill?to=Lan&goi=chị&xung=em (các tham số khác xem guest.ts)

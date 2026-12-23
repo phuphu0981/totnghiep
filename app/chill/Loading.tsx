@@ -1,11 +1,11 @@
 // Màn chờ: mèo Mỡ ngồi trên mây tung hứng mũ cử nhân, dấu chân sáng dần theo tiến độ.
-// Mỗi thứ chuyển động là một <svg> riêng chỉ đổi transform/opacity, để vẫn chạy êm khi luồng chính bận dựng đảo.
+// Mỗi thứ chuyển động là một <svg> riêng chỉ đổi transform/opacity, để vẫn chạy êm khi luồng chính bận dựng đảo. Dùng hai lần: lúc tải thiệp và lúc tải game.
 import css from "./chill.module.css";
 
 const INK = "#4a2c1d", FUR = "#ffb35c", DARK = "#ee8a2f", CREAM = "#fff4e0", PAWS = 8;
 const Puff = ({ className }: { className: string }) => <svg className={className} viewBox="0 0 200 80" aria-hidden><path d="M30 70a24 24 0 0 1 2-48 34 34 0 0 1 60-8 30 30 0 0 1 50 12 23 23 0 0 1 28 44Z" fill="#fff" /></svg>;
 
-export default function Loading({ hello, k, done, skip }: { hello: string; k: number; done: boolean; skip: () => void }) {
+export default function Loading({ hello, what, k, done, skip }: { hello: string; what: string; k: number; done: boolean; skip?: () => void }) {
   const pct = Math.round(k * 100);
   return (
     <div className={css.loading} data-done={done || undefined}>
@@ -31,11 +31,11 @@ export default function Loading({ hello, k, done, skip }: { hello: string; k: nu
         <svg className={css.toss} viewBox="0 0 240 240" stroke="#1d2440" strokeWidth="2.4" strokeLinejoin="round"><path d="M96 52v12q0 8 24 8t24-8V52" fill="#28304f" /><path d="m120 28 46 17-46 17-46-17Z" fill="#3a4466" /><path d="M120 45l38 6v18" fill="none" stroke="#f69322" strokeWidth="3" /><circle cx="158" cy="72" r="4.5" fill="#ffd65a" stroke="#f69322" /></svg>
       </div>
       <p className={css.wait}>{hello}</p>
-      <div className={css.paws} role="progressbar" aria-label="Đang dựng đảo" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+      <div className={css.paws} role="progressbar" aria-label={what} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
         {Array.from({ length: PAWS }, (_, i) => <svg key={i} viewBox="0 0 24 24" data-on={k * PAWS > i || undefined} aria-hidden><ellipse cx="12" cy="16" rx="6" ry="4.8" /><circle cx="4.6" cy="10.6" r="2.4" /><circle cx="9.4" cy="6.4" r="2.6" /><circle cx="14.6" cy="6.4" r="2.6" /><circle cx="19.4" cy="10.6" r="2.4" /></svg>)}
       </div>
-      <p className={css.pct}>Mỡ đang dựng đảo… {pct}%</p>
-      <button onClick={skip}>Xem thiệp luôn</button>
+      <p className={css.pct}>{what}… {pct}%</p>
+      {skip && <button onClick={skip}>Xem thiệp luôn</button>}
     </div>
   );
 }

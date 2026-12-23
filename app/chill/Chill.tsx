@@ -24,26 +24,28 @@ const goalOf = (step: Step, got: ReadonlySet<ItemId>, stars: number) =>
 export default function Chill({ who, media = "" }: { who: Cast; media?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null), me = useRef<HTMLSpanElement>(null), phu = useRef<HTMLSpanElement>(null), bubble = useRef<HTMLDivElement>(null), friends = useRef<HTMLSpanElement[]>([]), card = useRef<HTMLDialogElement>(null), arrow = useRef<HTMLSpanElement>(null), pet = useRef<HTMLSpanElement>(null), pins = useRef<HTMLDivElement>(null);
   const world = useRef<World>(null);
-  const [state, setState] = useState<"loading" | "ready" | "playing" | "failed">("loading");
+  const [state, setState] = useState<"loading" | "ready" | "building" | "playing" | "failed">("loading");
   const [loaded, setLoaded] = useState(0), [clip, setClip] = useState(""), shown = useRef(false), [muted, setMute] = useState(false);
-  const [veil, setVeil] = useState(true); // màn chờ còn che, tới khi khách đóng thiệp mới lộ game
+  const [veil, setVeil] = useState(true); // màn chờ còn che, tới khi khách đóng thiệp mới lộ màn bìa
   const [ui, setUi] = useState<Ui>({ film: false, caption: "", line: null, step: "meet", got: new Set(), memory: null, prompt: "", toast: null, chat: {}, card: false, luc: who.luc, stars: 0, dash: 0, fox: 0, auto: false, ride: false, view: 0, map: false });
-  const key = JSON.stringify(who), [wish, setWish] = useState(0);
+  const [wish, setWish] = useState(0);
 
+  // vào trang chỉ tải thiệp (font, video); game đợi khách bấm vào mới tải, cho điện thoại nhẹ
   useEffect(() => {
-    let gone = false;
+    const off = new AbortController();
     // tải sẵn video của thiệp; mạng quá chậm thì sau 8 giây thôi chờ, video tự tải tiếp khi phát
-    const film = (media ? fetch(media, { signal: AbortSignal.timeout(8000) }).then((r) => r.blob()).catch(() => {}) : Promise.resolve()).then(() => { if (!gone) setClip(media); });
-    // three.js và model nặng nên chỉ tải ở trình duyệt, sau khi trang đã hiện; chữ trên biển gỗ cần font tải xong
-    Promise.all([import("./world.ts"), document.fonts.ready])
-      .then(([w]) => w.createWorld(canvas.current!, { me: me.current!, phu: phu.current!, bubble: bubble.current!, friends: friends.current, pet: pet.current!, pins: pins.current!, arrow }, JSON.parse(key), (u) => setUi((old) => ({ ...old, ...u })), setLoaded, () => gone))
-      .then(async (w) => { await film; return w; })
-      .then((w) => { if (!w) return; if (gone) return w.dispose(); world.current = w; setState("ready"); })
-      .catch((e) => { console.error(e); if (!gone) setState("failed"); });
+    const film = async () => {
+      if (!media) return;
+      const r = await fetch(media, { signal: AbortSignal.any([off.signal, AbortSignal.timeout(8000)]) }), all = Number(r.headers.get("content-length")), read = r.body!.getReader();
+      for (let got = 0; ;) { const { done, value } = await read.read(); if (done) return; got += value.length; if (all) setLoaded(Math.min(1, got / all)); }
+    };
+    Promise.all([film().catch(() => {}), document.fonts.ready]).then(() => { if (off.signal.aborted) return; setClip(media); setLoaded(1); setState("ready"); });
     const hide = () => setPaused(document.hidden);
     document.addEventListener("visibilitychange", hide);
-    return () => { gone = true; document.removeEventListener("visibilitychange", hide); world.current?.dispose(); world.current = null; setPaused(true); };
-  }, [key, media]);
+    return () => { off.abort(); document.removeEventListener("visibilitychange", hide); };
+  }, [media]);
+  const live = useRef(false);
+  useEffect(() => { live.current = true; return () => { live.current = false; world.current?.dispose(); world.current = null; setPaused(true); }; }, []);
   const open = () => { if (card.current?.open) return; shown.current = true; card.current?.showModal(); card.current?.querySelector("h2")?.focus(); speak(`Trân trọng kính mời ${who.ai} tới dự lễ tốt nghiệp của ${EVENT.name}, lúc ${EVENT.time}, ${EVENT.date}, tại ${EVENT.place}.`, "tell"); };
   // giọng đọc: câu mới cắt câu cũ; tắt tiếng thì im ngay
   useEffect(() => { if (ui.line) speak(ui.line.text, ui.line.who === "phu" || ui.line.who === "me" ? ui.line.who : "pal"); }, [ui.line]);
@@ -52,8 +54,8 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
   useEffect(() => { if (ui.toast?.voice) speak(ui.toast.text.replace(/^Phú: /, ""), ui.toast.voice); }, [ui.toast]);
   useEffect(() => hush, []);
   useEffect(() => { if (ui.card) open(); }, [ui.card]);
-  // tải và dựng đảo xong mới mở thiệp, để hoạt cảnh không giật; khách đã tự mở trước thì thôi
-  useEffect(() => { if (state === "loading") return; if (!shown.current) open(); else if (!card.current?.open) setVeil(false); }, [state]);
+  // font và video xong mới mở thiệp, để hoạt cảnh không giật; khách đã tự mở trước thì thôi
+  useEffect(() => { if (state !== "ready") return; if (!shown.current) open(); else if (!card.current?.open) setVeil(false); }, [state]);
 
   // phụ đề lời chúc đổi mỗi 5 giây khi còn ở màn bìa
   useEffect(() => { if (state !== "ready" || veil) return; const t = setInterval(() => setWish((w) => (w + 1) % WISHES.length), 5200); return () => clearInterval(t); }, [state, veil]);
@@ -76,9 +78,15 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
     screen.orientation?.addEventListener("change", turn); document.addEventListener("click", tap);
     return () => { screen.orientation?.removeEventListener("change", turn); document.removeEventListener("click", tap); };
   }, []);
-  const begin = () => { unlock(); warm(); if (matchMedia("(pointer: coarse)").matches) full(); world.current?.start(); setState("playing"); };
+  const begin = () => { unlock(); warm(); if (matchMedia("(pointer: coarse)").matches) full(); setLoaded(0); setState("building");
+    // three.js, model và dựng đảo; chữ trên biển gỗ cần font tải xong
+    Promise.all([import("./world.ts"), document.fonts.ready])
+      .then(([w]) => w.createWorld(canvas.current!, { me: me.current!, phu: phu.current!, bubble: bubble.current!, friends: friends.current, pet: pet.current!, pins: pins.current!, arrow }, who, (u) => setUi((old) => ({ ...old, ...u })), setLoaded, () => !live.current))
+      .then((w) => { if (!w) return; if (!live.current) return w.dispose(); world.current = w; w.start(); setState("playing"); })
+      .catch((e) => { console.error(e); if (live.current) setState("failed"); });
+  };
   const mute = () => { setMuted(!muted); setVoiceMuted(!muted); setMute(!muted); };
-  const playing = state === "playing", calm = playing && !ui.film;
+  const building = state === "building", playing = state === "playing", calm = playing && !ui.film;
   const times = (
     <div className={css.times} role="radiogroup" aria-label="Giờ trong ngày">
       {TIMES.map(([id, Icon, name]) => <button key={id} role="radio" aria-checked={ui.luc === id} aria-label={name} title={name} onClick={() => world.current?.setLuc(id)}><Icon /></button>)}
@@ -87,6 +95,8 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
 
   return (
     <main className={css.game} data-luc={ui.luc} data-film={ui.film || undefined} data-cover={(!playing && !veil) || undefined} data-play={playing || undefined} data-map={ui.map || undefined}>
+      {/* ảnh chụp đảo làm nền màn bìa, thay cho game chưa tải */}
+      {!playing && <img className={css.poster} src={`/chill/cover-${who.luc}.webp`} alt="" fetchPriority="low" />}
       <canvas ref={canvas} tabIndex={-1} aria-label="Hòn đảo 3D trên biển mây: đồng hoa, cối xay gió, đầm sen, tàu hoả và Phú đang tìm đồ tốt nghiệp" />
       <div ref={pins} className={css.pins} hidden />
       {ui.map && <p className={css.maphint}>{phone ? "Kéo để xoay · chụm để thu phóng" : <>Bản đồ toàn cảnh · kéo để xoay, chụm hay cuộn để thu phóng · bấm lại nút bản đồ <span className={css.keys}>(<kbd>M</kbd>, <kbd>Esc</kbd>) </span>để quay về</>}</p>}
@@ -102,7 +112,7 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
 
       {ui.film && <button className={css.film} onClick={() => world.current?.skip()} aria-label="Bỏ qua hoạt cảnh"><span key={ui.caption}>{ui.caption}</span>{ui.caption && <small>Chạm để bỏ qua</small>}</button>}
 
-      {!playing && <Loading hello={say(who, "{Ai} ơi, chờ Mỡ một xíu nha!")} k={loaded} done={!veil} skip={open} />}
+      <Loading hello={say(who, "{Ai} ơi, chờ Mỡ một xíu nha!")} what={building || playing ? "Mỡ đang dựng đảo" : "Mỡ đang gói thiệp"} k={loaded} done={!veil && !building} skip={veil ? open : undefined} />
       {!playing && !veil && (
         <div className={css.cover}>
           <p className={css.studio}><I.Utt /><span>UTT · Lễ tốt nghiệp {EVENT.graduate}</span></p>
