@@ -10,7 +10,7 @@ import Phone from "./Phone.tsx";
 import * as I from "./icons.tsx";
 import { STARS } from "./map.ts";
 import { hush, setVoiceMuted, speak, warm } from "./voice.ts";
-import { COVER, DONE, IDS, ITEMS, THANKS, WISH, WISHES, ics, mapUrl, type ItemId, type Step } from "./story.ts";
+import { COVER, DONE, IDS, ITEMS, LETTERS, WISHES, ics, mapUrl, type ItemId, type Step } from "./story.ts";
 import type { Ui, World } from "./world.ts";
 import css from "./chill.module.css";
 
@@ -171,6 +171,7 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
 
 function Invite({ who, media, clip, busy, close }: { who: Cast; media: string; clip: string; busy: boolean; close: () => void }) {
   const named = who.friends[0].name !== ANON, group = who.friends.length >= 4, key = `chill-rsvp:${who.friends.map((f) => f.name).join(",")}`;
+  const [letter, wish] = LETTERS[who.role][who.loi];
   const [note, setNote] = useState(""), [done, setDone] = useState(false), [burst, setBurst] = useState(0), noteEl = useRef<HTMLParagraphElement>(null);
   // lời đáp hiện ra dưới các nút: thiệp thấp thì tự cuộn tới cho khách thấy
   useEffect(() => { if (burst || note) noteEl.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [burst, note]);
@@ -207,9 +208,9 @@ function Invite({ who, media, clip, busy, close }: { who: Cast; media: string; c
           <h2 id="moi" tabIndex={-1} aria-label={named ? cap(who.ai) : undefined} data-long={who.ai.length > 22 || undefined}>{named ? <Meo who={who} name={cap(who.ai)} busy={busy} /> : ANON}</h2>
           <p className={css.lead}>tới dự lễ tốt nghiệp của <b>{EVENT.name}</b></p>
           <p className={css.major}><I.Utt className={css.logo} /><span className={css.wide}>Ngành {EVENT.major}<br />{EVENT.school}</span><span className={css.slim}>{EVENT.major} · {uni}</span></p>
-          <p className={`${css.letter} ${css.wide}`}>{say(who, group ? THANKS.group : THANKS.one)}</p>
+          <p className={`${css.letter} ${css.wide}`}>{say(who, letter)}</p>
           {/* điện thoại màn dọc: cùng câu đó nhưng không đóng khung */}
-          <p className={`${css.wish} ${css.slim}`}>{say(who, group ? THANKS.group : THANKS.one)}</p>
+          <p className={`${css.wish} ${css.slim}`}>{say(who, letter)}</p>
           </div>
           <div className={css.info}>
           <div className={css.rule} aria-hidden><span /></div>
@@ -225,7 +226,7 @@ function Invite({ who, media, clip, busy, close }: { who: Cast; media: string; c
             <button onClick={save}><I.Calendar />Lưu vào lịch</button>
           </div>
           <p ref={noteEl} className={css.note} role="status">{done ? say(who, group ? DONE.group : DONE.one) : note}{done && note ? <small>{note}</small> : null}</p>
-          <p className={css.sign}>{say(who, WISH)}</p>
+          <p className={css.sign}>{say(who, wish)}</p>
           </div>
         </article>
         <aside className={css.stage} aria-label="Khung ảnh">

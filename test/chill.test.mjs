@@ -119,3 +119,18 @@ test("giờ mời lấy từ link, sai thì về giờ lễ", async () => {
   assert.equal(say(cast({ gio: "9h" }), "Hẹn {time}"), "Hẹn 09:00");
   assert.match(ics("14:00"), /DTSTART:20261226T070000Z/);
 });
+
+test("lời mời theo vai xưng hô: đúng vai, chọn được bằng loi, vừa chỗ trên thiệp", async () => {
+  const { cast, say } = await import("../app/chill/guest.ts"), { LETTERS } = await import("../app/chill/story.ts");
+  const roles = { ban: ["", "bạn"], anhchi: ["anh", "chị", "anh chị", "các anh chị"], em: ["em", "các em"], be: ["bé", "cháu", "con"], thayco: ["thầy", "thầy cô"], cochu: ["cô", "chú", "bác", "cô chú", "hai bác"], ongba: ["ông", "bà", "ông bà"], bome: ["bố", "mẹ", "bố mẹ"], may: ["mày", "chúng mày"] };
+  for (const [role, gois] of Object.entries(roles)) for (const goi of gois) for (const loi of ["1", "2", "3"]) {
+    const c = cast({ to: "Lan", goi, loi }), [a, b] = LETTERS[c.role][c.loi].map((l) => say(c, l));
+    assert.equal(c.role, role, goi); assert.equal(c.loi, loi - 1);
+    assert.ok(a.length <= 96 && b.length <= 46 && !/[{}]/.test(a + b), `${a.length} ${b.length} ${a} ${b}`);
+  }
+  assert.equal(cast({ to: "Hoa", goi: "cô", xung: "em" }).role, "thayco");
+  assert.equal(cast({ to: "Lan,Minh,Tú,Hà" }).role, "nhom");
+  for (const loi of [undefined, "9", "x"]) assert.equal(cast({ to: "Lan", loi }).loi, cast({ to: "Lan" }).loi);
+  assert.ok(cast({}).loi in LETTERS.ban);
+  assert.equal(cast({ to: "Bố Mẹ", goi: "bố mẹ" }).ai, "bố mẹ"); assert.equal(cast({ to: "Lan", goi: "chị" }).ai, "chị Lan");
+});

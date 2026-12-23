@@ -121,6 +121,7 @@ Một hòn đảo chibi 3D trôi trên biển mây, chạy bằng three.js. Phú
 | `goi` | Phú gọi khách là gì | `goi=chị`, `goi=bác`, `goi=anh chị` |
 | `xung` | Phú tự xưng là gì; bỏ trống thì tự suy từ `goi` (chị → em, bác → cháu, em → anh, mày → tao) | `xung=em` |
 | `gio` | giờ mời khách tới (ngày thì cố định); bỏ trống hoặc sai thì lấy `time` trong `app/config.ts` | `gio=9h30`, `gio=9:30`, `gio=14h` |
+| `loi` | Kịch bản lời mời 1, 2, 3 của vai khách (bạn, nhóm từ 4 người, anh chị, em, bé, thầy cô, cô chú, ông bà, bố mẹ, mày tao); bỏ trống thì tự chọn theo tên. Cô giáo thì dùng `goi=cô&xung=em`. Sửa câu chữ ở `LETTERS` trong `story.ts` | `loi=2` |
 | `nv` | Hình dáng từng người: `nam`, `nu`, `be`, `gia`, `cao`, `meo`, `tho`, `gau` | `nv=tho,gau` |
 | `luc` | Vào lúc nào: `ngay`, `chieu`, `dem` | `luc=dem` |
 

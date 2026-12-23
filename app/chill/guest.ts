@@ -5,13 +5,15 @@
 //   &nv=nu             hình dáng: nam, nu, be, gia, cao, meo, tho, gau; nhiều khách thì cách nhau bằng dấu phẩy
 //   &luc=dem           vào lúc: ngay, chieu, dem
 //   &gio=9h30           giờ mời khách tới (9h30, 9:30, 14h); thiếu hay sai thì lấy EVENT.time
+//   &loi=2              kịch bản lời mời 1, 2, 3 của vai đó (LETTERS trong story.ts); thiếu thì tự chọn theo tên
 import { EVENT } from "../config.ts";
 import { rng } from "./map.ts";
 
 export type Look = { hair: string; shirt: string; pants: string; inner: string; skin: string; style: "bob" | "short" | "long" | "twin" | "bun"; ears?: Ears; glasses: boolean; size: number };
 export type Ears = "cao" | "meo" | "tho" | "gau";
 export type Friend = { name: string; look: Look };
-export type Cast = { friends: Friend[]; ai: string; goi: string; toi: string; me: string; luc: Luc; time: string };
+export type Cast = { friends: Friend[]; ai: string; goi: string; toi: string; me: string; luc: Luc; time: string; role: Role; loi: number };
+export type Role = "ban" | "nhom" | "anhchi" | "em" | "be" | "thayco" | "cochu" | "ongba" | "bome" | "may";
 export type Luc = "ngay" | "chieu" | "dem";
 type Query = Record<string, string | string[] | undefined>;
 
@@ -25,7 +27,7 @@ const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,
 export const cap = (s: string) => s.charAt(0).toLocaleUpperCase("vi") + s.slice(1);
 
 // Phú xưng gì khi gọi khách như vậy
-const SELF: Record<string, string> = { anh: "em", chị: "em", "anh chị": "em", thầy: "em", cô: "cháu", chú: "cháu", bác: "cháu", dì: "cháu", cậu: "cháu", mợ: "cháu", thím: "cháu", dượng: "cháu", "cô chú": "cháu", "hai bác": "cháu", ông: "cháu", bà: "cháu", "ông bà": "cháu", em: "anh", "các em": "anh", bé: "anh", cháu: "chú", con: "chú", bố: "con", mẹ: "con", "bố mẹ": "con", mày: "tao", "chúng mày": "tao" };
+const SELF: Record<string, string> = { anh: "em", chị: "em", "anh chị": "em", "các anh chị": "em", "thầy cô": "em", thầy: "em", cô: "cháu", chú: "cháu", bác: "cháu", dì: "cháu", cậu: "cháu", mợ: "cháu", thím: "cháu", dượng: "cháu", "cô chú": "cháu", "hai bác": "cháu", ông: "cháu", bà: "cháu", "ông bà": "cháu", em: "anh", "các em": "anh", bé: "anh", cháu: "chú", con: "chú", bố: "con", mẹ: "con", "bố mẹ": "con", mày: "tao", "chúng mày": "tao" };
 const HER = ["chị", "cô", "bà", "dì", "mợ", "thím", "mẹ"], HIM = ["anh", "thầy", "chú", "ông", "cậu", "dượng", "bố"], OLD = ["ông", "bà", "ông bà"], KID = ["bé", "cháu", "con"];
 
 const HAIR = ["#6b3d26", "#3a2419", "#8c5a34", "#2b2230", "#a8683c", "#4a2c3a"], SHIRT = ["#3fa79a", "#e8806a", "#7f8fe0", "#f0b03f", "#d97bab", "#6fae4f", "#5aa6d6", "#b07ad0"], PANTS = ["#5b7fc0", "#7a5a48", "#4d6b5c", "#6a5f9a", "#8a6f9c"], INNER = ["#fff3dc", "#ffe1e1", "#e4f4ff", "#fff8b8"], SKIN = ["#ffd2bb", "#ffdcc8", "#f5c19f", "#ffcdb0"];
@@ -55,6 +57,11 @@ export function distinct(looks: Look[]): Look[] {
   });
 }
 
+/** Vai của khách, để chọn lời mời. "cô" mà Phú xưng "em" là cô giáo, còn lại là cô trong nhà. */
+const roleOf = (goi: string, toi: string, n: number): Role => {
+  const has = (...w: string[]) => goi.split(" ").some((x) => w.includes(x));
+  return has("mày") ? "may" : has("bố", "mẹ") ? "bome" : has("ông", "bà") ? "ongba" : has("thầy") || (goi === "cô" && toi === "em") ? "thayco" : has("bé", "cháu", "con") ? "be" : has("em") ? "em" : has("anh", "chị") ? "anhchi" : has("cô", "chú", "bác", "dì", "cậu", "mợ", "thím", "dượng") ? "cochu" : n >= 4 ? "nhom" : "ban";
+};
 /** "9h30", "9:30", "9h" thành "09:30", "09:00"; không đọc được thì là giờ lễ trong config. */
 const clock = (v: Query[string]) => { const m = typeof v === "string" && /^([01]?\d|2[0-3])\s*[h:]\s*([0-5]\d)?$/i.exec(v.trim()); return m ? `${m[1].padStart(2, "0")}:${m[2] ?? "00"}` : EVENT.time; };
 
@@ -65,11 +72,13 @@ export function cast(q: Query): Cast {
   const luc = plain(one(q.luc, 8));
   return {
     friends: ((n) => { const looks = distinct(n.map((name, i) => look(name, i ? "" : goi, nv[i]))); return n.map((name, i) => ({ name, look: looks[i] })); })(names.length ? names : [ANON]),
-    ai: !all ? ANON : friendly ? all : all.toLowerCase().startsWith(`${goi} `) ? goi + all.slice(goi.length) : `${goi} ${all}`, // cách gọi kèm tên: "chị Lan"; tên đã là "Bà Năm" thì thôi, chỉ viết thường chữ "bà"
+    ai: !all ? ANON : friendly ? all : `${all.toLowerCase()} `.startsWith(`${goi} `) ? goi + all.slice(goi.length) : `${goi} ${all}`, // cách gọi kèm tên: "chị Lan"; tên đã là "Bà Năm" thì thôi, chỉ viết thường chữ "bà"
     goi, toi,
     me: friendly ? (xung ? "mình" : "tôi") : /^(mày|chúng mày)$/.test(goi) ? "tao" : goi, // khách tự xưng khi đáp lời
     luc: luc === "dem" || luc === "chieu" ? luc : "ngay",
     time: clock(q.gio),
+    role: roleOf(goi, toi, names.length),
+    loi: /^[1-3]$/.test(String(q.loi)) ? Number(q.loi) - 1 : [...all].reduce((h, c) => h + c.codePointAt(0)!, 0) % 3, // cùng một tên thì luôn cùng một lời
   };
 }
 

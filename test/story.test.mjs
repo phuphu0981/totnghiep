@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ANON, MAX, cast, look, say } from "../app/chill/guest.ts";
-import { BENCH_TALE, CHATTER_GROUP, CHEER, DONE, IDS, PARTY_GROUP, PETS, RIDE_GROUP, RIDE_TALE, SWING_TALE, THANKS, WOLF_GROUP, WOLF_QUIP, after, ics, lines, mapUrl, pick } from "../app/chill/story.ts";
+import { BENCH_TALE, CHATTER_GROUP, CHEER, DONE, IDS, PARTY_GROUP, PETS, RIDE_GROUP, RIDE_TALE, SWING_TALE, LETTERS, WOLF_GROUP, WOLF_QUIP, after, ics, lines, mapUrl, pick } from "../app/chill/story.ts";
 
 test("xưng hô lấy từ link, thiếu thì tự suy", () => {
   const hi = (q) => say(cast(q), "{Ai} ơi, {goi} giúp {toi} nhé, {me} đây");
@@ -81,7 +81,7 @@ test("mỗi tình huống có từ 2 kịch bản, mỗi kịch bản từ 3 câ
   }
   for (const to of ["Lan", "Lan,Minh", "Lan,Minh,Tú,Hà", "A,B,C,D,E,F,G"]) {
     const c = cast({ to, goi: "chị" }), group = c.friends.length >= 4;
-    const all = [...BENCH_TALE, ...SWING_TALE, ...RIDE_TALE, RIDE_GROUP].flat().map(([, l]) => l).concat(WOLF_QUIP, WOLF_GROUP, CHATTER_GROUP, PARTY_GROUP, THANKS.one, THANKS.group, DONE.one, DONE.group);
+    const all = [...BENCH_TALE, ...SWING_TALE, ...RIDE_TALE, RIDE_GROUP].flat().map(([, l]) => l).concat(WOLF_QUIP, WOLF_GROUP, CHATTER_GROUP, PARTY_GROUP, ...Object.values(LETTERS).flat(2), DONE.one, DONE.group);
     for (const s of ["meet", "hunt", "back", "free"]) for (let v = 0; v < 4; v++) for (let k = 0; k <= CHEER; k++) all.push(...lines(s, new Set(), k, v, group).map(([, l]) => l));
     for (const l of all) assert.ok(!/[{}]/.test(say(c, l)), `${to}: ${l}`);
   }
