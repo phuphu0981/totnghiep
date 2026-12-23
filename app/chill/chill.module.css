@@ -96,7 +96,7 @@
 @keyframes fade { to { opacity: 0; visibility: hidden; } }
 
 /* ---- thiệp mời: giấy ngà, khung viền đôi, dấu mộc cam UTT */
-.card { --f-print: var(--f-bodoni); --f-shout: var(--f-plate); --line: #d9b77e; --deep: #b85d00; margin: auto; width: min(1040px, calc(100vw - 16px)); max-width: none; max-height: calc(100dvh - 16px); padding: 0; overflow: visible; color: var(--ink); background: none; border: 0; }
+.card { user-select: none; -webkit-user-select: none; /* trình duyệt tự bật lại chọn chữ trong dialog */ --f-print: var(--f-bodoni); --f-shout: var(--f-plate); --line: #d9b77e; --deep: #b85d00; margin: auto; width: min(1040px, calc(100vw - 16px)); max-width: none; max-height: calc(100dvh - 16px); padding: 0; overflow: visible; color: var(--ink); background: none; border: 0; }
 .card::backdrop { background: linear-gradient(#0a0912 0 8vh, transparent 8vh calc(100% - 8vh), #0a0912 calc(100% - 8vh)), radial-gradient(circle at 50% 42%, rgba(40, 30, 70, .35), rgba(8, 9, 24, .85) 85%); animation: dim 1.2s ease-out both; }
 /* không làm mờ nền: máy tính phải tính lại lớp mờ ở mọi khung, thiệp mở ra chỉ còn 11 fps. Màn bìa phía sau cũng đứng yên */
 .game:has(.card[open]) .cover::after, .game:has(.card[open]) .cover * { animation-play-state: paused; }
@@ -241,7 +241,8 @@
 .card .does .yes { grid-column: 1 / -1; padding: 14px 12px 13px; font-size: 20px; color: #fff; background: linear-gradient(180deg, #ffa53c, var(--cam) 45%, #e07400); border: 0; box-shadow: 0 5px 0 #b85d00, 0 12px 22px rgba(217, 100, 0, .3); }
 .card .does .yes:hover { background: linear-gradient(180deg, #ffb04f, #ff9a2a 45%, #e98000); }
 .card .does .yes:active { transform: translateY(4px); box-shadow: 0 1px 0 #b85d00; }
-.note { text-wrap: balance; min-height: 22px; margin-top: 12px !important; font-size: 15px; color: #39714a; user-select: text; -webkit-user-select: text; }
+.note { text-wrap: balance; min-height: 22px; margin-top: 12px !important; font-size: 15px; color: #39714a; }
+.note small { user-select: text; -webkit-user-select: text; } /* máy không cho chép tự động thì khách tự bôi đen lời nhắn ở đây */
 /* câu chúc kết thiệp: serif nghiêng, hai nét mảnh hai bên */
 .sign { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 4px !important; font: 400 27px/1.3 var(--f-script), cursive; white-space: nowrap; color: #8a5a1e; }
 .sign::before, .sign::after { content: ""; flex: 0 1 44px; height: 1px; background: linear-gradient(90deg, transparent, var(--line)); }
