@@ -147,7 +147,7 @@ Mỗi tên luôn ra cùng một nhân vật: màu tóc, kiểu tóc, màu áo, k
 
 ### File
 
-- Vào trang là màn bìa đứng yên kèm phần trăm tải. Model, video, shader và mấy khung hình đầu xong hết thì thiệp mới tự mở và hoạt cảnh mới chạy; ai không muốn chờ thì bấm "Xem thiệp luôn".
+- Vào trang là màn chờ mèo Mỡ ngồi trên mây tung mũ (`Loading.tsx`), dấu chân sáng dần theo phần trăm tải; game bị che kín tới khi khách đóng thiệp. Model, video, shader và mấy khung hình đầu xong hết thì thiệp mới tự mở; ai không muốn chờ thì bấm "Xem thiệp luôn".
 - Điện thoại xoay ngang là tự bật toàn màn hình (trình duyệt không cho thì chờ cú chạm kế tiếp ngoài thiệp). iPhone không hỗ trợ toàn màn hình cho trang web nên chỉ có màn nhắc xoay máy.
 - Thiệp mở ra như một cuốn sớ, giấy dó nhiều lớp kiểu 2.5D, hoa văn góc vẽ tay, có thư cảm ơn theo tên (nhóm đông có lời riêng). Bấm "sẽ tới": giấy màu bung, dấu mộc "Đã xác nhận" đóng xuống, chuông nhỏ, lời cảm ơn; trình duyệt nhớ lại cho lần mở sau.
 - Bên trái là lời mời, bên phải là khung ảnh. Thả `public/invite-media.mp4` (hoặc `.webm`, `.jpg`, `.png`, `.webp`) là khung tự dùng file đó (dò lúc khởi động server hoặc lúc build); không có thì là sân khấu giấy cắt 2.5D nhiều lớp trượt theo chuột, Phú nét vẽ tay nhảy (SVG, nút "Đổi điệu"). Trên điện thoại sớ cuộn dọc.

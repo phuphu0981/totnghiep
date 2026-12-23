@@ -335,8 +335,6 @@
 .info > :nth-child(1) { --i: 9; } .info > :nth-child(2) { --i: 10; } .info > :nth-child(3) { --i: 11; } .info > :nth-child(4) { --i: 12; } .info > :nth-child(5) { --i: 13; } .info > :nth-child(6) { --i: 14; } 
 @keyframes reveal { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
 .wish { margin-top: 8px !important; padding: 0 10px; font: italic 700 16.5px/1.45 var(--f-print), serif; color: var(--deep); text-wrap: pretty; }
-/* đang tải: màn bìa đứng yên, dựng đảo xong hoạt cảnh mới bắt đầu */
-.game[data-loading] .cover::after, .game[data-loading] .cover * { animation: none; }
 @media (prefers-reduced-motion: reduce) { .cover::after, .cover h1, .cover .sub, .invite > div > *, .card::backdrop { animation: none; } .cover .sub { opacity: .95; } }
 .cover .studio { position: absolute; top: calc(9vh + 14px); left: 22px; display: flex; align-items: center; gap: 10px; margin: 0; max-width: none; font-size: 13px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; opacity: .92; animation: title 2.4s .3s cubic-bezier(.2, .7, .2, 1) both; }
 .cover .studio svg { font-size: 22px; color: var(--cam); filter: drop-shadow(0 2px 6px rgba(20, 30, 60, .5)); }
@@ -440,3 +438,29 @@
   @media (max-height: 640px) { .scroll { --z: .78; } }
   @media (max-height: 580px) { .scroll { --z: .7; } }
 }
+
+/* ---- màn chờ: mèo Mỡ tung mũ trên mây, che kín game tới khi khách đóng thiệp */
+.loading { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 16px; text-align: center; color: #6b4526; background: linear-gradient(#a9dcf3, #d9f1f7 52%, #fff0d6); transition: opacity .6s, visibility .6s; }
+.loading > :not(.puff) { position: relative; z-index: 1; }
+.loading[data-done] { opacity: 0; visibility: hidden; pointer-events: none; }
+.game:has(.card[open]) .loading *, .loading[data-done] * { animation-play-state: paused !important; }
+.puff { position: absolute; width: 210px; opacity: .85; animation: puff 9s ease-in-out infinite alternate; }
+.puff:nth-child(1) { top: 9%; left: -3%; } .puff:nth-child(2) { top: 17%; right: -2%; width: 160px; animation-duration: 7s; animation-direction: alternate-reverse; } .puff:nth-child(3) { bottom: 6%; left: 8%; width: 260px; opacity: .6; animation-duration: 12s; }
+@keyframes puff { from { transform: translateX(-22px); } to { transform: translateX(34px); } }
+.juggle { position: relative; margin-top: 40px; width: min(260px, 46vh); aspect-ratio: 1; animation: floaty 3s ease-in-out infinite alternate; }
+.juggle > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+.kitty { transform-origin: 50% 80%; animation: squash 1.1s ease-in-out infinite; }
+.toss { transform-origin: 50% 21%; animation: toss 1.1s infinite; }
+.wag { transform-origin: 58% 75%; animation: wag .55s ease-in-out infinite alternate; }
+@keyframes floaty { to { transform: translateY(-10px); } }
+@keyframes squash { 0%, 100% { transform: scale(1.05, .93); } 22%, 78% { transform: scale(.98, 1.03); } 50% { transform: none; } }
+@keyframes toss { 0% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 50% { transform: translateY(-26%) rotate(180deg); animation-timing-function: cubic-bezier(.6, 0, .8, .3); } 100% { transform: rotate(360deg); } }
+@keyframes wag { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+.wait { margin: 14px 0 0; font: 900 clamp(22px, 3vw, 32px)/1.25 var(--f-shout), sans-serif; text-wrap: balance; }
+.paws { display: flex; gap: 8px; margin: 14px 0 8px; }
+.paws svg { width: 26px; height: 26px; fill: #f69322; opacity: .22; transform: scale(.8); transition: opacity .3s, transform .45s cubic-bezier(.3, 1.9, .5, 1); }
+.paws svg:nth-child(odd) { rotate: -12deg; } .paws svg:nth-child(even) { rotate: 12deg; translate: 0 -7px; }
+.paws svg[data-on] { opacity: 1; transform: none; }
+.pct { margin: 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.loading button { min-height: 44px; margin-top: 10px; padding: 8px 18px; font-weight: 700; font-size: 16px; color: #8a5a1e; background: none; text-decoration: underline; text-underline-offset: 4px; }
+@media (orientation: landscape) and (max-height: 480px) { .juggle { width: 160px; margin-top: 24px; } .wait { margin-top: 4px; font-size: 20px; } .paws { margin: 12px 0 4px; } .paws svg { width: 20px; height: 20px; } .pct { font-size: 14px; } .loading button { margin-top: 0; font-size: 14px; } }

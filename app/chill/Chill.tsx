@@ -4,6 +4,7 @@ import { EVENT } from "../config.ts";
 import { setMuted, setPaused, sfx, unlock } from "../sound.ts";
 import { ANON, cap, say, type Cast, type Luc } from "./guest.ts";
 import Dancer from "./Dancer.tsx";
+import Loading from "./Loading.tsx";
 import Meo from "./Meo.tsx";
 import * as I from "./icons.tsx";
 import { STARS } from "./map.ts";
@@ -24,6 +25,7 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
   const world = useRef<World>(null);
   const [state, setState] = useState<"loading" | "ready" | "playing" | "failed">("loading");
   const [loaded, setLoaded] = useState(0), [clip, setClip] = useState(""), shown = useRef(false), [muted, setMute] = useState(false);
+  const [veil, setVeil] = useState(true); // màn chờ còn che, tới khi khách đóng thiệp mới lộ game
   const [ui, setUi] = useState<Ui>({ film: false, caption: "", line: null, step: "meet", got: new Set(), memory: null, prompt: "", toast: null, chat: {}, card: false, luc: who.luc, stars: 0, dash: 0, fox: 0, auto: false, ride: false, view: 0, map: false });
   const key = JSON.stringify(who), [wish, setWish] = useState(0);
 
@@ -50,10 +52,10 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
   useEffect(() => hush, []);
   useEffect(() => { if (ui.card) open(); }, [ui.card]);
   // tải và dựng đảo xong mới mở thiệp, để hoạt cảnh không giật; khách đã tự mở trước thì thôi
-  useEffect(() => { if (state !== "loading" && !shown.current) open(); }, [state]);
+  useEffect(() => { if (state === "loading") return; if (!shown.current) open(); else if (!card.current?.open) setVeil(false); }, [state]);
 
   // phụ đề lời chúc đổi mỗi 5 giây khi còn ở màn bìa
-  useEffect(() => { if (state !== "ready") return; const t = setInterval(() => setWish((w) => (w + 1) % WISHES.length), 5200); return () => clearInterval(t); }, [state]);
+  useEffect(() => { if (state !== "ready" || veil) return; const t = setInterval(() => setWish((w) => (w + 1) % WISHES.length), 5200); return () => clearInterval(t); }, [state, veil]);
   // điện thoại: vào chơi là bật toàn màn hình và khoá ngang (trình duyệt nào không cho thì có màn nhắc xoay máy)
   const [fs, setFs] = useState(false), [canFs, setCanFs] = useState(false);
   useEffect(() => { setCanFs(!!document.fullscreenEnabled); const on = () => setFs(!!document.fullscreenElement); document.addEventListener("fullscreenchange", on); return () => document.removeEventListener("fullscreenchange", on); }, []);
@@ -78,7 +80,7 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
   const playing = state === "playing", calm = playing && !ui.film;
 
   return (
-    <main className={css.game} data-luc={ui.luc} data-film={ui.film || undefined} data-cover={!playing || undefined} data-loading={state === "loading" || undefined} data-play={playing || undefined} data-map={ui.map || undefined}>
+    <main className={css.game} data-luc={ui.luc} data-film={ui.film || undefined} data-cover={(!playing && !veil) || undefined} data-play={playing || undefined} data-map={ui.map || undefined}>
       <canvas ref={canvas} tabIndex={-1} aria-label="Hòn đảo 3D trên biển mây: đồng hoa, cối xay gió, đầm sen, tàu hoả và Phú đang tìm đồ tốt nghiệp" />
       <div ref={pins} className={css.pins} hidden />
       {ui.map && <p className={css.maphint}>Bản đồ toàn cảnh · kéo để xoay, chụm hay cuộn để thu phóng · bấm lại nút bản đồ <span className={css.keys}>(<kbd>M</kbd>, <kbd>Esc</kbd>) </span>để quay về</p>}
@@ -94,15 +96,16 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
 
       {ui.film && <button className={css.film} onClick={() => world.current?.skip()} aria-label="Bỏ qua hoạt cảnh"><span key={ui.caption}>{ui.caption}</span>{ui.caption && <small>Chạm để bỏ qua</small>}</button>}
 
-      {!playing && (
+      {!playing && <Loading hello={say(who, "{Ai} ơi, chờ Mỡ một xíu nha!")} k={loaded} done={!veil} skip={open} />}
+      {!playing && !veil && (
         <div className={css.cover}>
           <p className={css.studio}><I.Utt /><span>UTT · Lễ tốt nghiệp {EVENT.graduate}</span></p>
           <p className={css.call}>{say(who, COVER.call)}</p>
           <h1><span>{COVER.title[0]}</span> <span>{COVER.title[1]}</span></h1>
           <p>{say(who, COVER.plea)}</p>
           <p className={css.sub} key={wish} aria-live="polite">{say(who, WISHES[wish])}</p>
-          {state === "failed" ? <p role="alert">Trình duyệt này không mở được cảnh 3D (cần WebGL 2).</p> : <button onClick={begin} disabled={state === "loading"}>{state === "loading" ? `Đang dựng đảo… ${Math.round(loaded * 100)}%` : COVER.enter}</button>}
-          <button className={css.skip} onClick={open}>{state === "loading" ? "Xem thiệp luôn" : "Xem lại thiệp"}</button>
+          {state === "failed" ? <p role="alert">Trình duyệt này không mở được cảnh 3D (cần WebGL 2).</p> : <button onClick={begin}>{COVER.enter}</button>}
+          <button className={css.skip} onClick={open}>Xem lại thiệp</button>
           <a className={css.credit} href="/chill/CREDITS.txt" target="_blank">Nguồn model 3D</a>
         </div>
       )}
@@ -146,7 +149,7 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
       )}
 
       <div className={css.rotate} role="alert"><i aria-hidden /><b>Xoay ngang điện thoại để chơi nhé</b>{canFs && <button onClick={() => full()}>Toàn màn hình và xoay ngang</button>}</div>
-      <dialog ref={card} className={css.card} aria-labelledby="moi" onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} onClose={() => { hush(); setUi((u) => ({ ...u, card: false })); }}>
+      <dialog ref={card} className={css.card} aria-labelledby="moi" onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} onClose={() => { hush(); if (state !== "loading") setVeil(false); setUi((u) => ({ ...u, card: false })); }}>
         <Invite who={who} media={media} clip={clip} busy={state === "loading"} close={() => card.current?.close()} />
       </dialog>
     </main>
