@@ -23,22 +23,25 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
   const canvas = useRef<HTMLCanvasElement>(null), me = useRef<HTMLSpanElement>(null), phu = useRef<HTMLSpanElement>(null), bubble = useRef<HTMLDivElement>(null), friends = useRef<HTMLSpanElement[]>([]), card = useRef<HTMLDialogElement>(null), arrow = useRef<HTMLSpanElement>(null), pet = useRef<HTMLSpanElement>(null), pins = useRef<HTMLDivElement>(null);
   const world = useRef<World>(null);
   const [state, setState] = useState<"loading" | "ready" | "playing" | "failed">("loading");
-  const [loaded, setLoaded] = useState(0), [muted, setMute] = useState(false);
+  const [loaded, setLoaded] = useState(0), [clip, setClip] = useState(""), shown = useRef(false), [muted, setMute] = useState(false);
   const [ui, setUi] = useState<Ui>({ film: false, caption: "", line: null, step: "meet", got: new Set(), memory: null, prompt: "", toast: null, chat: {}, card: false, luc: who.luc, stars: 0, dash: 0, fox: 0, auto: false, ride: false, view: 0, map: false });
   const key = JSON.stringify(who), [wish, setWish] = useState(0);
 
   useEffect(() => {
     let gone = false;
+    // tải sẵn video của thiệp; mạng quá chậm thì sau 8 giây thôi chờ, video tự tải tiếp khi phát
+    const film = (media ? fetch(media, { signal: AbortSignal.timeout(8000) }).then((r) => r.blob()).catch(() => {}) : Promise.resolve()).then(() => { if (!gone) setClip(media); });
     // three.js và model nặng nên chỉ tải ở trình duyệt, sau khi trang đã hiện; chữ trên biển gỗ cần font tải xong
     Promise.all([import("./world.ts"), document.fonts.ready])
       .then(([w]) => w.createWorld(canvas.current!, { me: me.current!, phu: phu.current!, bubble: bubble.current!, friends: friends.current, pet: pet.current!, pins: pins.current!, arrow }, JSON.parse(key), (u) => setUi((old) => ({ ...old, ...u })), setLoaded, () => gone))
+      .then(async (w) => { await film; return w; })
       .then((w) => { if (!w) return; if (gone) return w.dispose(); world.current = w; setState("ready"); })
       .catch((e) => { console.error(e); if (!gone) setState("failed"); });
     const hide = () => setPaused(document.hidden);
     document.addEventListener("visibilitychange", hide);
     return () => { gone = true; document.removeEventListener("visibilitychange", hide); world.current?.dispose(); world.current = null; setPaused(true); };
-  }, [key]);
-  const open = () => { if (card.current?.open) return; card.current?.showModal(); card.current?.querySelector("h2")?.focus(); speak(`Trân trọng kính mời ${who.ai} tới dự lễ tốt nghiệp của ${EVENT.name}, lúc ${EVENT.time}, ${EVENT.date}, tại ${EVENT.place}.`, "tell"); };
+  }, [key, media]);
+  const open = () => { if (card.current?.open) return; shown.current = true; card.current?.showModal(); card.current?.querySelector("h2")?.focus(); speak(`Trân trọng kính mời ${who.ai} tới dự lễ tốt nghiệp của ${EVENT.name}, lúc ${EVENT.time}, ${EVENT.date}, tại ${EVENT.place}.`, "tell"); };
   // giọng đọc: câu mới cắt câu cũ; tắt tiếng thì im ngay
   useEffect(() => { if (ui.line) speak(ui.line.text, ui.line.who === "phu" || ui.line.who === "me" ? ui.line.who : "pal"); }, [ui.line]);
   useEffect(() => { if (ui.caption) speak(ui.caption, "tell"); }, [ui.caption]);
@@ -46,27 +49,36 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
   useEffect(() => { if (ui.toast?.voice) speak(ui.toast.text.replace(/^Phú: /, ""), ui.toast.voice); }, [ui.toast]);
   useEffect(() => hush, []);
   useEffect(() => { if (ui.card) open(); }, [ui.card]);
-  // vào trang là hiện thiệp ngay; đóng thiệp rồi mới hỏi có vào đảo chill không
-  useEffect(() => { open(); }, []);
+  // tải và dựng đảo xong mới mở thiệp, để hoạt cảnh không giật; khách đã tự mở trước thì thôi
+  useEffect(() => { if (state !== "loading" && !shown.current) open(); }, [state]);
 
   // phụ đề lời chúc đổi mỗi 5 giây khi còn ở màn bìa
-  useEffect(() => { if (state === "playing") return; const t = setInterval(() => setWish((w) => (w + 1) % WISHES.length), 5200); return () => clearInterval(t); }, [state]);
+  useEffect(() => { if (state !== "ready") return; const t = setInterval(() => setWish((w) => (w + 1) % WISHES.length), 5200); return () => clearInterval(t); }, [state]);
   // điện thoại: vào chơi là bật toàn màn hình và khoá ngang (trình duyệt nào không cho thì có màn nhắc xoay máy)
   const [fs, setFs] = useState(false), [canFs, setCanFs] = useState(false);
   useEffect(() => { setCanFs(!!document.fullscreenEnabled); const on = () => setFs(!!document.fullscreenElement); document.addEventListener("fullscreenchange", on); return () => document.removeEventListener("fullscreenchange", on); }, []);
-  const full = async (on = true) => {
+  const full = async (on = true, lock = true) => {
     try {
       if (!on) return await document.exitFullscreen();
       await document.documentElement.requestFullscreen({ navigationUI: "hide" });
-      await (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.("landscape");
+      if (lock) await (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.("landscape");
     } catch { /* iPhone không có toàn màn hình, máy tính không khoá xoay: bỏ qua */ }
   };
+  // xoay ngang máy là tự toàn màn hình; trình duyệt đòi một cú chạm thì chờ cú chạm kế tiếp (trừ trong thiệp: ở đó cú chạm còn dành cho nút chia sẻ, link)
+  useEffect(() => {
+    const flat = () => matchMedia("(pointer: coarse)").matches && !!screen.orientation?.type.startsWith("landscape") && !document.fullscreenElement;
+    let due = false;
+    const turn = async () => { due = false; if (!flat()) return; await full(true, false); due = flat(); };
+    const tap = (e: MouseEvent) => { if (!due || (e.target as Element).closest("dialog, a")) return; due = false; if (flat()) full(true, false); };
+    screen.orientation?.addEventListener("change", turn); document.addEventListener("click", tap);
+    return () => { screen.orientation?.removeEventListener("change", turn); document.removeEventListener("click", tap); };
+  }, []);
   const begin = () => { unlock(); warm(); if (matchMedia("(pointer: coarse)").matches) full(); world.current?.start(); setState("playing"); };
   const mute = () => { setMuted(!muted); setVoiceMuted(!muted); setMute(!muted); };
   const playing = state === "playing", calm = playing && !ui.film;
 
   return (
-    <main className={css.game} data-luc={ui.luc} data-film={ui.film || undefined} data-cover={!playing || undefined} data-play={playing || undefined} data-map={ui.map || undefined}>
+    <main className={css.game} data-luc={ui.luc} data-film={ui.film || undefined} data-cover={!playing || undefined} data-loading={state === "loading" || undefined} data-play={playing || undefined} data-map={ui.map || undefined}>
       <canvas ref={canvas} tabIndex={-1} aria-label="Hòn đảo 3D trên biển mây: đồng hoa, cối xay gió, đầm sen, tàu hoả và Phú đang tìm đồ tốt nghiệp" />
       <div ref={pins} className={css.pins} hidden />
       {ui.map && <p className={css.maphint}>Bản đồ toàn cảnh · kéo để xoay, chụm hay cuộn để thu phóng · bấm lại nút bản đồ <span className={css.keys}>(<kbd>M</kbd>, <kbd>Esc</kbd>) </span>để quay về</p>}
@@ -90,7 +102,7 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
           <p>{say(who, COVER.plea)}</p>
           <p className={css.sub} key={wish} aria-live="polite">{say(who, WISHES[wish])}</p>
           {state === "failed" ? <p role="alert">Trình duyệt này không mở được cảnh 3D (cần WebGL 2).</p> : <button onClick={begin} disabled={state === "loading"}>{state === "loading" ? `Đang dựng đảo… ${Math.round(loaded * 100)}%` : COVER.enter}</button>}
-          <button className={css.skip} onClick={open}>Xem lại thiệp</button>
+          <button className={css.skip} onClick={open}>{state === "loading" ? "Xem thiệp luôn" : "Xem lại thiệp"}</button>
           <a className={css.credit} href="/chill/CREDITS.txt" target="_blank">Nguồn model 3D</a>
         </div>
       )}
@@ -133,15 +145,15 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
         </>
       )}
 
-      <div className={css.rotate} role="alert"><i aria-hidden /><b>Xoay ngang điện thoại để chơi nhé</b>{!fs && canFs && <button onClick={() => full()}>Toàn màn hình và xoay ngang</button>}</div>
+      <div className={css.rotate} role="alert"><i aria-hidden /><b>Xoay ngang điện thoại để chơi nhé</b>{canFs && <button onClick={() => full()}>Toàn màn hình và xoay ngang</button>}</div>
       <dialog ref={card} className={css.card} aria-labelledby="moi" onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} onClose={() => { hush(); setUi((u) => ({ ...u, card: false })); }}>
-        <Invite who={who} media={media} busy={state === "loading"} close={() => card.current?.close()} />
+        <Invite who={who} media={media} clip={clip} busy={state === "loading"} close={() => card.current?.close()} />
       </dialog>
     </main>
   );
 }
 
-function Invite({ who, media, busy, close }: { who: Cast; media: string; busy: boolean; close: () => void }) {
+function Invite({ who, media, clip, busy, close }: { who: Cast; media: string; clip: string; busy: boolean; close: () => void }) {
   const named = who.friends[0].name !== ANON, group = who.friends.length >= 4, key = `chill-rsvp:${who.friends.map((f) => f.name).join(",")}`;
   const [note, setNote] = useState(""), [done, setDone] = useState(false), [burst, setBurst] = useState(0), noteEl = useRef<HTMLParagraphElement>(null);
   // lời đáp hiện ra dưới các nút: thiệp thấp thì tự cuộn tới cho khách thấy
@@ -201,7 +213,7 @@ function Invite({ who, media, busy, close }: { who: Cast; media: string; busy: b
           </div>
         </article>
         <aside className={css.stage} aria-label="Khung ảnh">
-          {/\.(mp4|webm)$/.test(media) ? <video src={media} autoPlay muted loop playsInline /> : media ? <img src={media} alt={`Ảnh của ${EVENT.name}`} /> : <Dancer />}
+          {/\.(mp4|webm)$/.test(media) ? <video src={clip || undefined} autoPlay muted loop playsInline /> : media ? <img src={clip || undefined} alt={`Ảnh của ${EVENT.name}`} /> : <Dancer />}
           {done && <div key={burst} className={css.stamp} aria-hidden><b>Đã xác nhận</b><small>{d}.{m}.{y}</small></div>}
         </aside>
         </div>

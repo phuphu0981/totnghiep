@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Grandstander, Great_Vibes, Lobster, Philosopher, Quicksand, Rowdies } from "next/font/google";
+import { Grandstander, Libre_Bodoni, MonteCarlo, Philosopher, Prata, Quicksand, Rowdies } from "next/font/google";
 import "./globals.css";
 
 // Phông mở (SIL OFL) của Google Fonts, bộ nào cũng đủ dấu tiếng Việt. Muốn thay thì đổi ở đây, giữ nguyên tên biến --f-*.
@@ -10,10 +10,12 @@ const shout = Grandstander({ weight: "900", subsets: ["latin", "vietnamese"], va
 const talk = Quicksand({ weight: ["600", "700"], subsets: ["latin", "vietnamese"], variable: "--f-talk" });
 // Tiếng động manga: Rowdies.
 const sfxFont = Rowdies({ weight: "700", subsets: ["latin", "vietnamese"], variable: "--f-sfx" });
-// Thiệp mời: nét bút lông mềm cho lời kính mời và câu chúc, chữ biển hiệu cho tên khách.
-const script = Great_Vibes({ weight: "400", subsets: ["latin", "vietnamese"], variable: "--f-script" });
-const plate = Lobster({ weight: "400", subsets: ["latin", "vietnamese"], variable: "--f-plate" });
-const fonts = [print, shout, talk, sfxFont, script, plate];
+// Thiệp mời, theo bộ mẫu https://www.threads.com/@canvakhongphe_drs/post/DhNXs8aHzrz. Font trong mẫu là font thương mại hoặc thiếu dấu tiếng Việt,
+// nên dùng font mở gần nhất: MonteCarlo thay Parisienne (lời kính mời, câu chúc), Prata thay TAN Pearl (tên khách, số ngày), Libre Bodoni thay Bodoni FLF (chữ thường).
+const script = MonteCarlo({ weight: "400", subsets: ["latin", "vietnamese"], variable: "--f-script" });
+const plate = Prata({ weight: "400", subsets: ["latin", "vietnamese"], variable: "--f-plate" });
+const body = Libre_Bodoni({ weight: ["400", "700"], subsets: ["latin", "vietnamese"], style: ["normal", "italic"], variable: "--f-bodoni" });
+const fonts = [print, shout, talk, sfxFont, script, plate, body];
 
 export const metadata: Metadata = {
   title: "Phú lớn lên — thư mời tốt nghiệp",

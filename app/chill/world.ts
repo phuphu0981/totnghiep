@@ -39,10 +39,10 @@ export type Tags = { me: HTMLElement; phu: HTMLElement; bubble: HTMLElement; fri
 
 export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Cast, on: (u: Partial<Ui>) => void, progress: (k: number) => void, gone: () => boolean) {
   const few = matchMedia("(pointer: coarse)").matches, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const models = await load((a, b) => progress(a / b));
+  const models = await load((a, b) => progress((a / b) * 0.7)); // phần còn lại của thanh tiến độ là dựng hình và biên dịch shader
   if (gone()) return null;
   const gl = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
-  let sharp = Math.min(devicePixelRatio, few ? 1.5 : 2), slow = 0, beat = 0.016, veiled = 0; // veiled: số giây đã vẽ từ lúc thiệp mở
+  let sharp = Math.min(devicePixelRatio, few ? 1.5 : 2), slow = 0, beat = 0.016, fresh = 3; // fresh: số khung còn phải vẽ cho có nền trước khi thiệp che được đứng hình
   gl.shadowMap.enabled = true;
   gl.shadowMap.type = T.PCFShadowMap;
   gl.shadowMap.autoUpdate = false; // bóng đổ vẽ cách khung cho nhẹ
@@ -433,7 +433,7 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
 
   const fit = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    veiled = 0; gl.setPixelRatio(sharp); gl.setSize(w, h, false); post.setPixelRatio(sharp); post.setSize(w, h);
+    fresh = 3; gl.setPixelRatio(sharp); gl.setSize(w, h, false); post.setPixelRatio(sharp); post.setSize(w, h);
     bloom.setSize((w * sharp) / 2, (h * sharp) / 2); // quầng sáng vốn mờ, tính ở nửa độ nét là đủ
     cam.aspect = w / h; cam.fov = w < h ? 58 : 44; cam.updateProjectionMatrix();
   };
@@ -489,10 +489,9 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
     const tune = tod > 1.5 ? (["lofiNight", 72] as const) : (["lofi", 72] as const), rhythm = ((t - began) * tune[1] * 2) / 60; // nhảy theo nhịp nhạc, gấp đôi cho rộn ràng
     if (playing) music(tune[0], tune[1], t - began, t - began + real, 0.12);
     t += real;
-    // thiệp đang che: vẽ một giây cho có nền rồi đứng hình, nhường máy cho video; cũng không tính vào chuyện hạ độ nét
-    veiled = document.querySelector("dialog[open]") ? veiled + dt : 0;
-    if (veiled) { beat = 0.016; slow = 0; }
-    if (veiled > 1) return;
+    // thiệp đang che: có nền rồi thì đứng hình ngay, nhường máy cho thiệp và video; cũng không tính vào chuyện hạ độ nét
+    if (document.querySelector("dialog[open]")) { beat = 0.016; slow = 0; if (fresh <= 0) return; }
+    fresh--;
     // máy yếu: khung hình trung bình cứ dưới 51 fps thì giảm dần độ nét; tính theo giây chứ không theo khung, máy càng giật càng phải hạ nhanh
     beat += (Math.min(real, 0.05) - beat) * 0.03;
     slow = beat > 0.0195 ? slow + dt : 0;
@@ -783,9 +782,12 @@ export async function createWorld(canvas: HTMLCanvasElement, tags: Tags, who: Ca
     tag(tags.bubble, by === "me" ? me : pal ?? phu, by === "me" || pal ? 2.15 : 2.35);
     pals.forEach((p, i) => tags.friends[i] && tag(tags.friends[i], p.c, 1.85));
   }
+  progress(0.9);
   // biên dịch shader song song trước khi vẽ khung đầu, không thì trang đứng hình vài giây; phải chọn đúng nơi vẽ thì three mới dựng đúng bản
   gl.setRenderTarget(target); const warmed = gl.compileAsync(scene, cam); gl.setRenderTarget(null); await warmed;
   last = performance.now(); raf = requestAnimationFrame(frame);
+  while (fresh > 0 && !gone()) await new Promise(requestAnimationFrame); // mấy khung đầu nặng nhất (đẩy texture, bóng đổ): vẽ xong mới báo sẵn sàng
+  progress(1);
 
   const api = {
     start() { playing = true; began = t; pitch = 0.2; canvas.focus(); on({ luc }); if (!calm) intro(); },

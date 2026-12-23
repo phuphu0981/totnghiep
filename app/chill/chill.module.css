@@ -96,7 +96,7 @@
 @keyframes fade { to { opacity: 0; visibility: hidden; } }
 
 /* ---- thiệp mời: giấy ngà, khung viền đôi, dấu mộc cam UTT */
-.card { --line: #d9b77e; --deep: #b85d00; margin: auto; width: min(1040px, calc(100vw - 16px)); max-width: none; max-height: calc(100dvh - 16px); padding: 0; overflow: visible; color: var(--ink); background: none; border: 0; }
+.card { --f-print: var(--f-bodoni); --f-shout: var(--f-plate); --line: #d9b77e; --deep: #b85d00; margin: auto; width: min(1040px, calc(100vw - 16px)); max-width: none; max-height: calc(100dvh - 16px); padding: 0; overflow: visible; color: var(--ink); background: none; border: 0; }
 .card::backdrop { background: linear-gradient(#0a0912 0 8vh, transparent 8vh calc(100% - 8vh), #0a0912 calc(100% - 8vh)), radial-gradient(circle at 50% 42%, rgba(40, 30, 70, .35), rgba(8, 9, 24, .85) 85%); backdrop-filter: blur(3px); animation: dim 1.2s ease-out both; }
 @media (pointer: coarse) { .card::backdrop { backdrop-filter: none; } } /* điện thoại phải tính lại lớp mờ này ở mọi khung */
 @keyframes dim { from { opacity: 0; } }
@@ -214,16 +214,17 @@
 .meow[data-on] > span { display: block; animation: grow .25s cubic-bezier(.3, 1.7, .5, 1) both; }
 .meow::after { content: ""; position: absolute; left: var(--tip, 50%); bottom: -7px; width: 10px; height: 10px; margin-left: -5px; background: inherit; border: solid #4a2c1d; border-width: 0 2px 2px 0; rotate: 45deg; }
 .card .poke { position: absolute; right: calc((38px - 44px) * var(--s)); top: 100%; width: calc(88px * var(--s)); height: calc(108px * var(--s)); background: none; border-radius: 40px; }
+.lead, .major, .letter, .wish, .where b { word-spacing: .14em; } /* Libre Bodoni để khoảng cách từ rất hẹp */
 .lead { font: 700 19px/1.4 var(--f-print), serif; }
 .lead b { color: var(--deep); }
-.major { margin-top: 6px !important; font-family: var(--f-print), serif; font-size: 15px; line-height: 1.45; color: #7a6a5b; text-wrap: balance; }
+.major { margin-top: 6px !important; font-family: var(--f-print), serif; font-size: 14px; line-height: 1.45; color: #7a6a5b; text-wrap: balance; }
 .rule { display: flex; align-items: center; justify-content: center; height: 14px; margin: 12px 34px 10px !important; background: linear-gradient(90deg, transparent, var(--line) 25%, var(--line) 75%, transparent) center / 100% 1.5px no-repeat; }
 .rule span { width: 10px; height: 10px; background: var(--cam); transform: rotate(45deg); box-shadow: 0 0 0 4px #fffaf0, 0 0 0 5.5px var(--line); }
 .when { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
 .when span { padding: 9px 0 8px; border-block: 1.5px solid var(--line); line-height: 1.2; }
 .when small { display: block; font-size: 13.5px; font-weight: 700; letter-spacing: .04em; color: #8f7a64; }
 .when b { display: block; margin-top: 2px; font-size: 23px; color: var(--ink); font-variant-numeric: tabular-nums; }
-.when strong { display: grid; place-content: center; width: 102px; height: 102px; font: 400 58px/1 var(--f-shout), sans-serif; color: #fff; background: radial-gradient(circle at 35% 28%, #ffb04f, var(--cam) 55%, #d96400); border-radius: 50%; box-shadow: 0 0 0 4px #fffaf0, 0 0 0 5.5px var(--line), 0 10px 22px rgba(217, 100, 0, .32); text-shadow: 0 2px 0 rgba(140, 60, 0, .3); }
+.when strong { display: grid; place-content: center; width: 102px; height: 102px; font: 400 46px/1 var(--f-shout), sans-serif; color: #fff; background: radial-gradient(circle at 35% 28%, #ffb04f, var(--cam) 55%, #d96400); border-radius: 50%; box-shadow: 0 0 0 4px #fffaf0, 0 0 0 5.5px var(--line), 0 10px 22px rgba(217, 100, 0, .32); text-shadow: 0 2px 0 rgba(140, 60, 0, .3); }
 .when strong small { margin-bottom: 2px; font: 800 11px/1 var(--f-talk), sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #fff4e2; text-shadow: none; }
 .where { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px !important; text-align: left; }
 .where svg { flex: none; margin: 0; font-size: 28px; color: var(--deep); }
@@ -245,7 +246,7 @@
   .invite { padding: 34px 20px 10px; font-size: 16px; }
   .when { gap: 10px; }
   .when b { font-size: 19px; }
-  .when strong { width: 86px; height: 86px; font-size: 48px; }
+  .when strong { width: 86px; height: 86px; font-size: 38px; }
   .rule { margin-inline: 14px !important; }
   .card .does > * { font-size: 15px; }
 }
@@ -330,6 +331,8 @@
 .info > :nth-child(1) { --i: 9; } .info > :nth-child(2) { --i: 10; } .info > :nth-child(3) { --i: 11; } .info > :nth-child(4) { --i: 12; } .info > :nth-child(5) { --i: 13; } .info > :nth-child(6) { --i: 14; } 
 @keyframes reveal { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
 .wish { margin-top: 8px !important; padding: 0 10px; font: italic 700 16.5px/1.45 var(--f-print), serif; color: var(--deep); text-wrap: pretty; }
+/* đang tải: màn bìa đứng yên, dựng đảo xong hoạt cảnh mới bắt đầu */
+.game[data-loading] .cover::after, .game[data-loading] .cover * { animation: none; }
 @media (prefers-reduced-motion: reduce) { .cover::after, .cover h1, .cover .sub, .invite > div > *, .card::backdrop { animation: none; } .cover .sub { opacity: .95; } }
 .cover .studio { position: absolute; top: calc(9vh + 14px); left: 22px; display: flex; align-items: center; gap: 10px; margin: 0; max-width: none; font-size: 13px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; opacity: .92; animation: title 2.4s .3s cubic-bezier(.2, .7, .2, 1) both; }
 .cover .studio svg { font-size: 22px; color: var(--cam); filter: drop-shadow(0 2px 6px rgba(20, 30, 60, .5)); }
@@ -382,7 +385,7 @@
   .sign { font-size: 19px; } .to { font-size: 24px; } .sign::before, .sign::after { display: none; }
   .slim { display: revert; }
   .invite { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: center; padding: 22px 18px 22px 30px; font-size: 15px; }
-  .card h2 { font-size: clamp(22px, 7vh, 30px); padding: 0; }
+  .card h2 { font-size: clamp(22px, 7vh, 30px); padding: 0; } .anon { font-size: 33px; }
   .card h2[data-long] { font-size: 17px; }
   .lead { font-size: 15px; } .major { font-size: 13px; } .wish { margin-top: 6px !important; padding: 0; font-size: 13px; line-height: 1.4; }
   .major .logo { display: inline-block; margin: 0 6px 0 0; vertical-align: -3px; font-size: 17px; }
@@ -390,7 +393,7 @@
   .plank { min-width: min(224px, 100%); } .board { padding: 5px 28px 7px; } .meow { max-width: 200px; padding: 4px 9px 3px; font-size: 12px; }
   .head[data-cat] > :is(.lead, .major) { text-align: left; justify-content: flex-start; padding-left: 10px; }
   .when { gap: 8px; } .when span { padding: 5px 0 4px; } .when small { font-size: 12px; } .when b { font-size: 17px; }
-  .when strong { width: 68px; height: 68px; font-size: 36px; } .when strong small { font-size: 9px; }
+  .when strong { width: 68px; height: 68px; font-size: 29px; } .when strong small { font-size: 9px; }
   .where { margin-top: 8px !important; gap: 8px; } .where svg { font-size: 22px; } .where b { font-size: 15px; } .where span { font-size: 12.5px; }
   .does { margin-top: 10px !important; gap: 7px; }
   .card .does > * { padding: 7px 6px 6px; font-size: 13px; gap: 4px; border-radius: 11px; } .card .does > :not(.yes) svg { display: none; }
@@ -419,7 +422,7 @@
   .lead { font-size: 21px; }
   .major { font-size: 17px; } .head[data-cat] > .major > .wide { max-width: 206px; }
   .letter { margin-top: 16px !important; padding: 16px 20px; font-size: 20px; text-wrap: balance; }
-  .when strong { width: 118px; height: 118px; font-size: 66px; } .when b { font-size: 26px; } .when small { font-size: 15px; }
+  .when strong { width: 118px; height: 118px; font-size: 53px; } .when b { font-size: 26px; } .when small { font-size: 15px; }
   .where { margin-top: 24px !important; } .where b { font-size: 22px; } .where span { font-size: 16px; }
   .does { margin-top: 24px !important; } .card .does > * { white-space: nowrap; }
   .sign { margin-top: 12px !important; font-size: 27px; }
@@ -427,7 +430,7 @@
   .confetti { left: 48%; }
   @media (min-width: 1700px) and (min-height: 850px) { .scroll { --z: 1; --pic: 664px; } }
   @media (min-width: 2300px) and (min-height: 1100px) { .card { width: 2060px; } .scroll { --z: 1.3; } }
-  @media (max-width: 1500px) { .scroll { --pic: 530px; } .stage, .stage:has(> video) { margin-right: 44px; } .head[data-cat] { --s: 1; } .plank { min-width: min(320px, 100%); } .lead { font-size: 18.5px; } .major { font-size: 15.5px; } .head[data-cat] > .major { gap: 9px; } .head[data-cat] > .major > .logo { font-size: 22px; } .head[data-cat] > .major > .wide { max-width: 188px; } .letter { font-size: 18px; } .card .does > :not(.yes) { padding-inline: 6px; font-size: 15px; } .invite { padding-inline: 44px 26px; } .info { padding-left: 26px; margin-left: 26px; } .sign { font-size: 24px; } .sign::before, .sign::after { flex-basis: 24px; } }
+  @media (max-width: 1500px) { .scroll { --pic: 530px; } .stage, .stage:has(> video) { margin-right: 44px; } .head[data-cat] { --s: 1; } .plank { min-width: min(320px, 100%); } .lead { font-size: 18.5px; } .major { font-size: 14.5px; } .head[data-cat] > .major { gap: 9px; } .head[data-cat] > .major > .logo { font-size: 22px; } .head[data-cat] > .major > .wide { max-width: 188px; } .letter { font-size: 18px; } .card .does > :not(.yes) { padding-inline: 6px; font-size: 15px; } .invite { padding-inline: 44px 26px; } .info { padding-left: 26px; margin-left: 26px; } .sign { font-size: 24px; } .sign::before, .sign::after { flex-basis: 24px; } }
   @media (max-width: 1340px) { .card { width: 92vw; } .scroll { --z: .82; } }
   @media (max-width: 1200px) { .scroll { --z: .76; } }
   @media (max-height: 640px) { .scroll { --z: .78; } }
