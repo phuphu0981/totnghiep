@@ -46,7 +46,7 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
   }, [media]);
   const live = useRef(false);
   useEffect(() => { live.current = true; return () => { live.current = false; world.current?.dispose(); world.current = null; setPaused(true); }; }, []);
-  const open = () => { if (card.current?.open) return; shown.current = true; card.current?.showModal(); card.current?.querySelector("h2")?.focus(); speak(`Trân trọng kính mời ${who.ai} tới dự lễ tốt nghiệp của ${EVENT.name}, lúc ${EVENT.time}, ${EVENT.date}, tại ${EVENT.place}.`, "tell"); };
+  const open = () => { if (card.current?.open) return; shown.current = true; card.current?.showModal(); card.current?.querySelector("h2")?.focus(); speak(`Trân trọng kính mời ${who.ai} tới dự lễ tốt nghiệp của ${EVENT.name}, lúc ${who.time}, ${EVENT.date}, tại ${EVENT.place}.`, "tell"); };
   // giọng đọc: câu mới cắt câu cũ; tắt tiếng thì im ngay
   useEffect(() => { if (ui.line) speak(ui.line.text, ui.line.who === "phu" || ui.line.who === "me" ? ui.line.who : "pal"); }, [ui.line]);
   useEffect(() => { if (ui.caption) speak(ui.caption, "tell"); }, [ui.caption]);
@@ -175,7 +175,7 @@ function Invite({ who, media, clip, busy, close }: { who: Cast; media: string; c
   // lời đáp hiện ra dưới các nút: thiệp thấp thì tự cuộn tới cho khách thấy
   useEffect(() => { if (burst || note) noteEl.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [burst, note]);
   useEffect(() => { try { setDone(localStorage.getItem(key) === "1"); } catch { /* trình duyệt chặn bộ nhớ: coi như chưa xác nhận */ } }, [key]);
-  const hi = `${cap(who.me)} sẽ tới dự lễ tốt nghiệp của ${EVENT.name} lúc ${EVENT.time}, ${EVENT.date} nhé! 🎓`, text = named ? `${hi} (${who.friends.map((f) => f.name).join(", ")})` : hi;
+  const hi = `${cap(who.me)} sẽ tới dự lễ tốt nghiệp của ${EVENT.name} lúc ${who.time}, ${EVENT.date} nhé! 🎓`, text = named ? `${hi} (${who.friends.map((f) => f.name).join(", ")})` : hi;
   // xác nhận: giấy màu bung ra, dấu mộc đóng xuống, chuông nhỏ, lời cảm ơn theo tên; nhớ lại cho lần sau mở thiệp
   const confirm = () => { unlock(); setDone(true); setBurst((b) => b + 1); sfx.chime(); setTimeout(() => sfx.shimmer(), 380); try { localStorage.setItem(key, "1"); } catch { /* không lưu được cũng không sao */ } };
   // chưa có link đăng ký thì soạn sẵn tin nhắn để khách tự gửi cho Phú
@@ -185,7 +185,7 @@ function Invite({ who, media, clip, busy, close }: { who: Cast; media: string; c
     confirm();
   };
   const save = () => {
-    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([ics()], { type: "text/calendar" }));
+    const a = document.createElement("a"), url = URL.createObjectURL(new Blob([ics(who.time)], { type: "text/calendar" }));
     a.href = url; a.download = "le-tot-nghiep-phu.ics"; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNote("Đã tải lịch, mở file để lưu.");
@@ -214,7 +214,7 @@ function Invite({ who, media, clip, busy, close }: { who: Cast; media: string; c
           <div className={css.info}>
           <div className={css.rule} aria-hidden><span /></div>
           <div className={css.when}>
-            <span><small>{day}</small><b>{EVENT.time}</b></span>
+            <span><small>{day}</small><b>{who.time}</b></span>
             <strong><small>Ngày</small>{d}</strong>
             <span><small>Tháng {m}</small><b>{y}</b></span>
           </div>

@@ -106,7 +106,7 @@ const BACK_GROUP: Line[][] = [
   ],
 ];
 const FREE: Line[][] = [
-  [["phu", `Hẹn {goi} ${EVENT.time}, ${EVENT.date} nha!`], ["me", "{Me} nhớ rồi, sẽ tới sớm!"]],
+  [["phu", `Hẹn {goi} {time}, ${EVENT.date} nha!`], ["me", "{Me} nhớ rồi, sẽ tới sớm!"]],
   [["phu", "Ra ghế đá ngồi với {toi} một lát đi, chiều ở đây trôi chậm lắm."]],
   [["phu", "{Goi} ra cuối cầu thả đèn trời thử chưa? Ước gì cũng được, gió sẽ mang đi."]],
   [["phu", "Hồi cấp 3 {toi} ít nói lắm. Lên đại học bị bầu làm lớp trưởng, mới tập nói to từ đó."]],
@@ -248,8 +248,8 @@ export const DONE = { one: "{Toi} nhận được rồi! Cảm ơn {ai} nhiều 
 // ---- thiệp: chỉ đường, lưu lịch
 export const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${EVENT.school.replace(/\s*\(.*\)/, "")}, ${EVENT.campus}`)}`;
 /** File lịch cho buổi lễ: giờ Việt Nam đổi sang UTC, kéo dài hai tiếng. */
-export function ics() {
-  const [, d, m, y] = EVENT.date.match(/(\d+)\/(\d+)\/(\d+)/)!.map(Number), [h, min] = EVENT.time.split(":").map(Number);
+export function ics(time = EVENT.time) {
+  const [, d, m, y] = EVENT.date.match(/(\d+)\/(\d+)\/(\d+)/)!.map(Number), [h, min] = time.split(":").map(Number);
   const z = (add: number) => new Date(Date.UTC(y, m - 1, d, h - 7 + add, min)).toISOString().replace(/[-:]|\.\d+/g, "");
   const text = (s: string) => s.replace(/[\\;,]/g, "\\$&");
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//totnghiep//VI", "BEGIN:VEVENT", "UID:le-tot-nghiep-phu", `DTSTAMP:${z(0)}`, `DTSTART:${z(0)}`, `DTEND:${z(2)}`, `SUMMARY:${text(`Lễ tốt nghiệp của ${EVENT.name}`)}`, `LOCATION:${text(`${EVENT.place}, ${EVENT.campus}`)}`, "BEGIN:VALARM", "TRIGGER:-PT2H", "ACTION:DISPLAY", "DESCRIPTION:Sắp tới giờ lễ", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");

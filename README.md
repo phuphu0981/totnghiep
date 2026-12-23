@@ -120,6 +120,7 @@ Một hòn đảo chibi 3D trôi trên biển mây, chạy bằng three.js. Phú
 | `to` | Tên khách. Nhiều tên cách nhau bằng dấu phẩy (tối đa 7): tên đầu là người chơi, các tên sau là bạn đi cùng. Tên trùng thì thêm số (Lan, Lan 2), ký tự lạ bị bỏ, tên dài cắt ở 18 ký tự | `to=Lan`, `to=Lan,Minh,Tú,Hà` |
 | `goi` | Phú gọi khách là gì | `goi=chị`, `goi=bác`, `goi=anh chị` |
 | `xung` | Phú tự xưng là gì; bỏ trống thì tự suy từ `goi` (chị → em, bác → cháu, em → anh, mày → tao) | `xung=em` |
+| `gio` | giờ mời khách tới (ngày thì cố định); bỏ trống hoặc sai thì lấy `time` trong `app/config.ts` | `gio=9h30`, `gio=9:30`, `gio=14h` |
 | `nv` | Hình dáng từng người: `nam`, `nu`, `be`, `gia`, `cao`, `meo`, `tho`, `gau` | `nv=tho,gau` |
 | `luc` | Vào lúc nào: `ngay`, `chieu`, `dem` | `luc=dem` |
 

@@ -112,3 +112,10 @@ test("suối ra thác mép đảo: có lòng ở mép, không khoét vào chỗ 
   for (const [a] of SPRINGS) { const r = edge(-a) - 1; assert.ok(gully(Math.cos(a) * r, Math.sin(a) * r) > 0.9, String(a)); }
   for (let a = 0; a < 6.283; a += 0.02) for (const r of [RAIL.r, WALK]) assert.equal(gully(Math.cos(a) * r, Math.sin(a) * r), 0);
 });
+
+test("giờ mời lấy từ link, sai thì về giờ lễ", async () => {
+  const { cast, say } = await import("../app/chill/guest.ts"), { EVENT } = await import("../app/config.ts"), { ics } = await import("../app/chill/story.ts");
+  for (const [v, want] of [["9h30", "09:30"], ["9:30", "09:30"], ["14h", "14:00"], ["00:05", "00:05"], [undefined, EVENT.time], ["25h", EVENT.time], ["9h75", EVENT.time], ["<b>", EVENT.time], [["9h", "10h"], EVENT.time]]) assert.equal(cast({ gio: v }).time, want);
+  assert.equal(say(cast({ gio: "9h" }), "Hẹn {time}"), "Hẹn 09:00");
+  assert.match(ics("14:00"), /DTSTART:20261226T070000Z/);
+});

@@ -4,12 +4,14 @@
 //   &goi=chị&xung=em   Phú gọi khách là "chị", tự xưng "em". Thiếu goi thì "bạn" - "tôi"; thiếu xung thì tự suy từ goi
 //   &nv=nu             hình dáng: nam, nu, be, gia, cao, meo, tho, gau; nhiều khách thì cách nhau bằng dấu phẩy
 //   &luc=dem           vào lúc: ngay, chieu, dem
+//   &gio=9h30           giờ mời khách tới (9h30, 9:30, 14h); thiếu hay sai thì lấy EVENT.time
+import { EVENT } from "../config.ts";
 import { rng } from "./map.ts";
 
 export type Look = { hair: string; shirt: string; pants: string; inner: string; skin: string; style: "bob" | "short" | "long" | "twin" | "bun"; ears?: Ears; glasses: boolean; size: number };
 export type Ears = "cao" | "meo" | "tho" | "gau";
 export type Friend = { name: string; look: Look };
-export type Cast = { friends: Friend[]; ai: string; goi: string; toi: string; me: string; luc: Luc };
+export type Cast = { friends: Friend[]; ai: string; goi: string; toi: string; me: string; luc: Luc; time: string };
 export type Luc = "ngay" | "chieu" | "dem";
 type Query = Record<string, string | string[] | undefined>;
 
@@ -53,6 +55,9 @@ export function distinct(looks: Look[]): Look[] {
   });
 }
 
+/** "9h30", "9:30", "9h" thành "09:30", "09:00"; không đọc được thì là giờ lễ trong config. */
+const clock = (v: Query[string]) => { const m = typeof v === "string" && /^([01]?\d|2[0-3])\s*[h:]\s*([0-5]\d)?$/i.exec(v.trim()); return m ? `${m[1].padStart(2, "0")}:${m[2] ?? "00"}` : EVENT.time; };
+
 export function cast(q: Query): Cast {
   const names = apart(list(q.to)), nv = list(q.nv), raw = one(q.goi, 14).toLowerCase(), many = names.length > 1;
   const xung = one(q.xung, 14).toLowerCase(), goi = raw || (many ? "các bạn" : "bạn"), toi = xung || SELF[goi] || "tôi", friendly = !raw || /bạn/.test(raw);
@@ -64,9 +69,10 @@ export function cast(q: Query): Cast {
     goi, toi,
     me: friendly ? (xung ? "mình" : "tôi") : /^(mày|chúng mày)$/.test(goi) ? "tao" : goi, // khách tự xưng khi đáp lời
     luc: luc === "dem" || luc === "chieu" ? luc : "ngay",
+    time: clock(q.gio),
   };
 }
 
-// Điền xưng hô vào lời thoại: {ai} {goi} {toi} {me}, viết hoa chữ đầu thì cho ra chữ hoa.
+// Điền xưng hô vào lời thoại: {ai} {goi} {toi} {me}, giờ mời {time}, viết hoa chữ đầu thì cho ra chữ hoa.
 /** Điền vào lời thoại; {p1} {p2}…: tên bạn đi cùng thứ nhất, thứ hai… (thiếu người thì là "mọi người"). */
-export const say = (c: Cast, line: string) => line.replace(/\{(ai|goi|toi|me|p\d)\}/gi, (_, k: string) => { const key = k.toLowerCase(), v = key[0] === "p" ? (c.friends[+key.slice(1)]?.name ?? "mọi người") : c[key as "ai"]; return k[0] < "a" ? cap(v) : v; });
+export const say = (c: Cast, line: string) => line.replace(/\{(ai|goi|toi|me|time|p\d)\}/gi, (_, k: string) => { const key = k.toLowerCase(), v = key[0] === "p" ? (c.friends[+key.slice(1)]?.name ?? "mọi người") : c[key as "ai"]; return k[0] < "a" ? cap(v) : v; });
