@@ -22,6 +22,9 @@ function ac() {
 }
 export const unlock = () => void ac().resume();
 export const setPaused = (p: boolean) => { if (ctx) void (p ? ctx.suspend() : ctx.resume()); };
+/** Giọng đọc (file mp3) đi chung AudioContext với tiếng động nên điện thoại chỉ cần mở khoá một lần. */
+export const decode = (b: ArrayBuffer) => ac().decodeAudioData(b);
+export function talk(b: AudioBuffer) { const s = ac().createBufferSource(); s.buffer = b; s.connect(master); s.start(); return () => s.stop(); }
 export const setMuted = (m: boolean) => { ac(); master.gain.value = m ? 0 : 1; };
 
 function tone(f: number, dur: number, type: OscillatorType, vol: number, at = 0, slide?: number, dest: AudioNode = master) {

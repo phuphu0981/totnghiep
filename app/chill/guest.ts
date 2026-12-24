@@ -27,7 +27,7 @@ const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,
 export const cap = (s: string) => s.charAt(0).toLocaleUpperCase("vi") + s.slice(1);
 
 // Phú xưng gì khi gọi khách như vậy
-const SELF: Record<string, string> = { anh: "em", chị: "em", "anh chị": "em", "các anh chị": "em", "thầy cô": "em", thầy: "em", cô: "cháu", chú: "cháu", bác: "cháu", dì: "cháu", cậu: "cháu", mợ: "cháu", thím: "cháu", dượng: "cháu", "cô chú": "cháu", "hai bác": "cháu", ông: "cháu", bà: "cháu", "ông bà": "cháu", em: "anh", "các em": "anh", bé: "anh", cháu: "chú", con: "chú", bố: "con", mẹ: "con", "bố mẹ": "con", mày: "tao", "chúng mày": "tao" };
+export const SELF: Record<string, string> = { anh: "em", chị: "em", "anh chị": "em", "các anh chị": "em", "thầy cô": "em", thầy: "em", cô: "cháu", chú: "cháu", bác: "cháu", dì: "cháu", cậu: "cháu", mợ: "cháu", thím: "cháu", dượng: "cháu", "cô chú": "cháu", "hai bác": "cháu", ông: "cháu", bà: "cháu", "ông bà": "cháu", em: "anh", "các em": "anh", bé: "anh", cháu: "chú", con: "chú", bố: "con", mẹ: "con", "bố mẹ": "con", mày: "tao", "chúng mày": "tao" };
 const HER = ["chị", "cô", "bà", "dì", "mợ", "thím", "mẹ"], HIM = ["anh", "thầy", "chú", "ông", "cậu", "dượng", "bố"], OLD = ["ông", "bà", "ông bà"], KID = ["bé", "cháu", "con"];
 
 const HAIR = ["#6b3d26", "#3a2419", "#8c5a34", "#2b2230", "#a8683c", "#4a2c3a"], SHIRT = ["#3fa79a", "#e8806a", "#7f8fe0", "#f0b03f", "#d97bab", "#6fae4f", "#5aa6d6", "#b07ad0"], PANTS = ["#5b7fc0", "#7a5a48", "#4d6b5c", "#6a5f9a", "#8a6f9c"], INNER = ["#fff3dc", "#ffe1e1", "#e4f4ff", "#fff8b8"], SKIN = ["#ffd2bb", "#ffdcc8", "#f5c19f", "#ffcdb0"];

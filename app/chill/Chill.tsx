@@ -48,7 +48,7 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
   useEffect(() => { live.current = true; return () => { live.current = false; world.current?.dispose(); world.current = null; setPaused(true); }; }, []);
   const open = () => { if (card.current?.open) return; shown.current = true; card.current?.showModal(); card.current?.querySelector("h2")?.focus(); speak(`Trân trọng kính mời ${who.ai} tới dự lễ tốt nghiệp của ${EVENT.name}, lúc ${who.time}, ${EVENT.date}, tại ${EVENT.place}.`, "tell"); };
   // giọng đọc: câu mới cắt câu cũ; tắt tiếng thì im ngay
-  useEffect(() => { if (ui.line) speak(ui.line.text, ui.line.who === "phu" || ui.line.who === "me" ? ui.line.who : "pal"); }, [ui.line]);
+  useEffect(() => { if (ui.line) speak(ui.line.text, ui.line.who); }, [ui.line]);
   useEffect(() => { if (ui.caption) speak(ui.caption, "tell"); }, [ui.caption]);
   useEffect(() => { if (ui.memory) speak(ui.memory.text, "phu"); }, [ui.memory]);
   useEffect(() => { if (ui.toast?.voice) speak(ui.toast.text.replace(/^Phú: /, ""), ui.toast.voice); }, [ui.toast]);
@@ -78,7 +78,7 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
     screen.orientation?.addEventListener("change", turn); document.addEventListener("click", tap);
     return () => { screen.orientation?.removeEventListener("change", turn); document.removeEventListener("click", tap); };
   }, []);
-  const begin = () => { unlock(); warm(); if (matchMedia("(pointer: coarse)").matches) full(); setLoaded(0); setState("building");
+  const begin = () => { unlock(); warm(who); if (matchMedia("(pointer: coarse)").matches) full(); setLoaded(0); setState("building");
     // three.js, model và dựng đảo; chữ trên biển gỗ cần font tải xong
     Promise.all([import("./world.ts"), document.fonts.ready])
       .then(([w]) => w.createWorld(canvas.current!, { me: me.current!, phu: phu.current!, bubble: bubble.current!, friends: friends.current, pet: pet.current!, pins: pins.current!, arrow }, who, (u) => setUi((old) => ({ ...old, ...u })), setLoaded, () => !live.current))

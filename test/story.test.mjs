@@ -1,6 +1,7 @@
 // Khách lấy từ link và kịch bản của /chill: xưng hô đúng, nhặt đủ ba món thì về gặp Phú, lịch đúng giờ.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { ANON, MAX, cast, look, say } from "../app/chill/guest.ts";
 import { BENCH_TALE, CHATTER_GROUP, CHEER, DONE, IDS, PARTY_GROUP, PETS, RIDE_GROUP, RIDE_TALE, SWING_TALE, LETTERS, WOLF_GROUP, WOLF_QUIP, after, ics, lines, mapUrl, pick } from "../app/chill/story.ts";
 
@@ -57,14 +58,21 @@ test("lịch và chỉ đường: 10:30 giờ Việt Nam là 03:30 UTC", () => {
   assert.ok(new URL(mapUrl).searchParams.get("query").includes("54 Triều Khúc"));
 });
 
-test("giọng đọc: bỏ emoji, ngắt ở dấu ba chấm, chỉ chọn giọng tiếng Việt", async () => {
-  const { clean, pickVoice } = await import("../app/chill/voice.ts");
+test("giọng đọc: bỏ emoji, ngắt ở dấu ba chấm, không đọc tên riêng", async () => {
+  const { book, clean } = await import("../app/chill/voice.ts");
   assert.equal(clean("Gió cuốn mất mũ rồi 😭"), "Gió cuốn mất mũ rồi");
   assert.equal(clean("Có một hòn đảo…"), "Có một hòn đảo.");
   assert.equal(clean("Khăn có… mà thiếu 🧡!"), "Khăn có, mà thiếu!");
-  assert.equal(pickVoice([{ lang: "en-US", name: "Samantha" }]), null);
-  assert.equal(pickVoice([{ lang: "vi-VN", name: "Linh" }, { lang: "vi-VN", name: "Microsoft HoaiMy Online (Natural)" }]).name, "Microsoft HoaiMy Online (Natural)");
-  assert.equal(pickVoice([{ lang: "en-US", name: "A" }, { lang: "vi_VN", name: "An" }]).name, "An");
+  const all = book(cast({ to: "Xoan,Yến,Zin,Wu", goi: "chị", nv: "nu,nam,nu,nam" }));
+  for (const l of all) assert.ok(!/[{}]|Xoan|Yến|Zin|Wu|10:30/.test(l.text), l.text);
+  assert.deepEqual([...new Set(all.map((l) => l.role))].sort(), ["me-nu", "p1-nam", "p2-nu", "p3-nam", "phu", "tell"]);
+});
+
+test("câu nào cũng đã thu giọng cho mọi cách xưng hô có sẵn, tên file không trùng", async () => {
+  const { jobs } = await import("../scripts/voice.mjs"), all = jobs();
+  assert.equal(new Set(all.map((j) => j.file)).size, all.length);
+  const miss = all.filter((j) => !existsSync(new URL(`../public/chill/voice/${j.file}.mp3`, import.meta.url)));
+  assert.equal(miss.length, 0, `thiếu ${miss.length} câu, chạy scripts/voice.py: ${miss.slice(0, 3).map((j) => j.text).join(" / ")}`);
 });
 
 test("thú nào cũng có tên riêng, không trùng; chó shiba tên Cậu Vàng", () => {

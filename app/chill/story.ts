@@ -18,7 +18,7 @@ export const COVER = {
 export const INTRO: [number, string][] = [
   [0.6, "Có một hòn đảo nhỏ trôi trên biển mây, nơi Phú hay về mỗi khi cần thở chậm lại…"],
   [5.2, "Còn một tuần là lễ tốt nghiệp. Phú mặc thử áo cử nhân, hồi hộp như ngày đầu nhập học."],
-  [8.9, "Bỗng một cơn gió nghịch ngợm đi ngang qua."],
+  [10, "Bỗng một cơn gió nghịch ngợm đi ngang qua."],
 ];
 
 export const ITEMS: Record<ItemId, { name: string; where: string; memory: string[] }> = {
@@ -230,6 +230,32 @@ export const PETS: Record<string, [name: string, says: string][]> = {
 export const BONK = ["Ủa tàu ơi né tí!", "Tàu ưu tiên, mình né!", "Ui da… vẫn ổn nha!", "Tàu không phanh thật kìa 😵", "Bay một vòng cho vui 🌀"];
 export const SKY = {
   wolf: "🐺 Sói hú trước trăng", gust: "🍃 Một cơn gió mát thổi qua đảo", birds: "🕊️ Đàn chim bay ngang", shower: "🌠 Mưa sao băng, ước đi!", santa: "🎅 Ông già Noel bay qua kìa!", lanterns: "🏮 Đèn trời đang lên", train: "🚂 Tàu ngang qua đảo" };
+
+// ---- giọng đọc: file thu sẵn (scripts/voice.py) nên không đọc được tên riêng và giờ hẹn trong link
+/** Mọi câu có đọc thành tiếng. Thêm hay sửa câu nào thì chạy lại scripts/voice.py. */
+export const SPEECH: [who: Who | "tell", text: string][] = [
+  ...[MEET, MEET_GROUP, BACK, BACK_GROUP, FREE, [FREE_GROUP], BENCH_TALE, SWING_TALE, RIDE_TALE, [RIDE_GROUP]].flat(2),
+  ...[...HUNT, ...WOLF_QUIP, WOLF_GROUP, ...IDS.map((id) => ITEMS[id].memory.join(" "))].map((l): Line => ["phu", l]),
+  ...[...INTRO.map(([, l]) => l), ...PARTY_GROUP].map((l): ["tell", string] => ["tell", l]),
+];
+/** Câu có tên riêng, giờ hẹn hay {me}: bản đọc nói vòng đi. {ai} ở câu khác thì đọc thành {goi}. */
+export const SPOKEN: Record<string, string> = {
+  "Ơ, {ai}! {Toi} đang định nhắn thì {goi} tới luôn.": "Ơ kìa! {Toi} đang định nhắn thì {goi} tới luôn.",
+  "Bình tĩnh, có {me} đây. Mũ bay về hướng nào?": "Bình tĩnh, có người giúp đây. Mũ bay về hướng nào?",
+  "Có gì đâu, {me} vui mà!": "Có gì đâu, giúp được là vui mà!",
+  "{Me} nhớ rồi, sẽ tới sớm!": "Nhớ rồi, sẽ tới sớm!",
+  "Thì cứ về đảo, {me} ngồi đu với.": "Thì cứ về đảo, có người ngồi đu cùng.",
+  [FREE[0][0][1]]: `Hẹn {goi} ${EVENT.date.replace(/, (\d+)\/(\d+)\/\d+/, ", ngày $1 tháng $2")} nha!`,
+  "{P3} chặn đầu, {p1} chặn đuôi, còn mình… đứng cổ vũ 📣": "Người chặn đầu, người chặn đuôi, còn mình… đứng cổ vũ!",
+  "Vụ này để {p2} lo, {p2} chạy nhanh nhất nhóm.": "Vụ này để bạn kia lo, bạn ấy chạy nhanh nhất nhóm.",
+  "Công lớn là của {me} đó, tụi mình chỉ hò hét thôi.": "Công lớn là của trưởng nhóm đó, tụi mình chỉ hò hét thôi.",
+  "Với {p3} suýt vấp cục đá nữa 😆": "Còn có người suýt vấp cục đá nữa!",
+  "Chốt! Để {p2} lo vụ chụp hình 📸": "Chốt! Vụ chụp hình cứ để nhóm mình lo.",
+  "{P2} ngồi giữa đi, lỡ chao thì có người giữ 😆": "Ai sợ thì ngồi giữa đi, lỡ chao thì có người giữ!",
+  "Kéo còi đi {me}, kéo còi đi!": "Kéo còi đi, kéo còi đi nào!",
+  [WOLF_GROUP]: "Có người hú theo kìa, cả nhóm thành dàn hợp xướng luôn!",
+  [PARTY_GROUP[1]]: "Người tung mũ tưởng tượng, người vỗ tay, người quay phim lia lịa!",
+};
 
 // ---- thiệp: lời cảm ơn trong sớ, lời đáp khi khách bấm "sẽ tới"
 /** Lời mời trên thiệp theo vai xưng hô, mỗi vai ba kịch bản [lời mời, câu kết]; chọn bằng &loi=1..3 trên link.
