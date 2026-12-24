@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
+import { EVENT } from "../config";
 import Chill from "./Chill";
 import { cast } from "./guest";
 
@@ -10,6 +11,8 @@ const MEDIA = ["invite-media.mp4", "invite-media.webm", "invite-media.jpg", "inv
 export const metadata: Metadata = {
   title: "Gió cuốn mất mũ — cùng Phú tốt nghiệp",
   description: "Một hòn đảo nhỏ trên mây, gió cuốn mất mũ cử nhân của Phú ngay trước lễ tốt nghiệp. Vào tìm giúp nhé!",
+  // chữ hiện cạnh ảnh khi dán link vào Zalo, Messenger; ảnh là opengraph-image.jpg cùng thư mục
+  openGraph: { title: `Thiệp mời lễ tốt nghiệp của ${EVENT.name}`, description: `${EVENT.date} · ${EVENT.place}. Mở thiệp xem ${EVENT.name} nhắn gì nhé!`, locale: "vi_VN", type: "website" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" }; // tràn cả phần tai thỏ, nút tự né bằng safe-area
