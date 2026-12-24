@@ -15,7 +15,7 @@ test("xưng hô lấy từ link, thiếu thì tự suy", () => {
   assert.equal(hi({}), "Người giấu tên ơi, bạn giúp tôi nhé, tôi đây");
   assert.equal(hi({ to: "Lan", xung: "mình" }), "Lan ơi, bạn giúp mình nhé, mình đây");
   assert.equal(hi({ to: "Lan, Minh ,Tú" }), "Lan, Minh và Tú ơi, các bạn giúp tôi nhé, tôi đây");
-  assert.equal(hi({ to: "Tí", goi: "mày" }), "Mày Tí ơi, mày giúp tao nhé, tao đây");
+  assert.equal(hi({ to: "Tí", goi: "mày" }), "Tí ơi, mày giúp tao nhé, tao đây");
 });
 
 test("link lạ không làm hỏng: ký tự lạ, tên dài, quá nhiều tên, tham số lặp", () => {

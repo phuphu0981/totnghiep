@@ -67,14 +67,14 @@ const clock = (v: Query[string]) => { const m = typeof v === "string" && /^([01]
 
 export function cast(q: Query): Cast {
   const names = apart(list(q.to)), nv = list(q.nv), raw = one(q.goi, 14).toLowerCase(), many = names.length > 1;
-  const xung = one(q.xung, 14).toLowerCase(), goi = raw || (many ? "các bạn" : "bạn"), toi = xung || SELF[goi] || "tôi", friendly = !raw || /bạn/.test(raw);
+  const xung = one(q.xung, 14).toLowerCase(), goi = raw || (many ? "các bạn" : "bạn"), toi = xung || SELF[goi] || "tôi", friendly = !raw || /bạn/.test(raw), rude = /^(mày|chúng mày)$/.test(goi);
   const all = many ? `${names.slice(0, -1).join(", ")} và ${names.at(-1)}` : (names[0] ?? "");
   const luc = plain(one(q.luc, 8));
   return {
     friends: ((n) => { const looks = distinct(n.map((name, i) => look(name, i ? "" : goi, nv[i]))); return n.map((name, i) => ({ name, look: looks[i] })); })(names.length ? names : [ANON]),
-    ai: !all ? ANON : friendly ? all : `${all.toLowerCase()} `.startsWith(`${goi} `) ? goi + all.slice(goi.length) : `${goi} ${all}`, // cách gọi kèm tên: "chị Lan"; tên đã là "Bà Năm" thì thôi, chỉ viết thường chữ "bà"
+    ai: !all ? ANON : friendly || rude ? all : `${all.toLowerCase()} `.startsWith(`${goi} `) ? goi + all.slice(goi.length) : `${goi} ${all}`, // cách gọi kèm tên: "chị Lan"; tên đã là "Bà Năm" thì thôi, chỉ viết thường chữ "bà"; "mày" thì chỉ gọi tên
     goi, toi,
-    me: friendly ? (xung ? "mình" : "tôi") : /^(mày|chúng mày)$/.test(goi) ? "tao" : goi, // khách tự xưng khi đáp lời
+    me: friendly ? (xung ? "mình" : "tôi") : rude ? "tao" : goi, // khách tự xưng khi đáp lời
     luc: luc === "dem" || luc === "chieu" ? luc : "ngay",
     time: clock(q.gio),
     role: roleOf(goi, toi, names.length),
