@@ -162,5 +162,5 @@ Mỗi tên luôn ra cùng một nhân vật: màu tóc, kiểu tóc, màu áo, k
 - `app/chill/map.ts`: mặt bằng, độ cao, vật cản (thuần số). Muốn dời cây, đèn, chỗ Phú đứng thì sửa ở đây.
 - `app/chill/props.ts`: hình khối dựng bằng code và nhân vật chibi. `sky.ts`: trời, núi, thác, đảo con, ba bảng màu ngày, chiều, đêm. `rock.ts`: texture đá, vật liệu đất đá, khối đảo, dải thác. `clouds.ts`: mây thể tích. `below.ts`: thế giới dưới mây. `life.ts`: tàu, thú, chim, Noel, pháo hoa. `world.ts`: vòng lặp, điều khiển, máy quay, hoạt cảnh. `Chill.tsx`: giao diện và tấm thiệp. `icons.tsx`: bộ icon SVG. `voice.ts`: giọng đọc. `Dancer.tsx`: Phú nhảy trong thiệp.
 - `public/chill/*.glb`: model tải về, đã nén còn 1,2 MB; nguồn và giấy phép ở `public/chill/CREDITS.txt` (vài model CC-BY buộc phải ghi công).
-- Nút "sẽ tới" trên thiệp: điền link Google Form vào `rsvp` trong `app/config.ts`. Để trống thì nút soạn sẵn tin nhắn cho khách tự gửi.
+- Nút "sẽ tới" trên thiệp: điền link Google Form vào `rsvp` trong `app/config.ts`. Để trống thì nút chỉ đóng dấu và hiện lời cảm ơn trên máy khách, không gửi gì cho Phú.
 - Test: `test/story.test.mjs`, `test/chill.test.mjs`, `test/meo.test.mjs`.

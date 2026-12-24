@@ -69,7 +69,7 @@ export default function Chill({ who, media = "" }: { who: Cast; media?: string }
       if (lock) await (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.("landscape");
     } catch { /* iPhone không có toàn màn hình, máy tính không khoá xoay: bỏ qua */ }
   };
-  // xoay ngang máy là tự toàn màn hình; trình duyệt đòi một cú chạm thì chờ cú chạm kế tiếp (trừ trong thiệp: ở đó cú chạm còn dành cho nút chia sẻ, link)
+  // xoay ngang máy là tự toàn màn hình; trình duyệt đòi một cú chạm thì chờ cú chạm kế tiếp (trừ trong thiệp: ở đó cú chạm còn dành cho link)
   useEffect(() => {
     const flat = () => matchMedia("(pointer: coarse)").matches && !!screen.orientation?.type.startsWith("landscape") && !document.fullscreenElement;
     let due = false;
@@ -176,15 +176,8 @@ function Invite({ who, media, clip, busy, close }: { who: Cast; media: string; c
   // lời đáp hiện ra dưới các nút: thiệp thấp thì tự cuộn tới cho khách thấy
   useEffect(() => { if (burst || note) noteEl.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [burst, note]);
   useEffect(() => { try { setDone(localStorage.getItem(key) === "1"); } catch { /* trình duyệt chặn bộ nhớ: coi như chưa xác nhận */ } }, [key]);
-  const hi = `${cap(who.me)} sẽ tới dự lễ tốt nghiệp của ${EVENT.name} lúc ${who.time}, ${EVENT.date} nhé! 🎓`, text = named ? `${hi} (${who.friends.map((f) => f.name).join(", ")})` : hi;
   // xác nhận: giấy màu bung ra, dấu mộc đóng xuống, chuông nhỏ, lời cảm ơn theo tên; nhớ lại cho lần sau mở thiệp
   const confirm = () => { unlock(); setDone(true); setBurst((b) => b + 1); sfx.chime(); setTimeout(() => sfx.shimmer(), 380); try { localStorage.setItem(key, "1"); } catch { /* không lưu được cũng không sao */ } };
-  // chưa có link đăng ký thì soạn sẵn tin nhắn để khách tự gửi cho Phú
-  const coming = async () => {
-    if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ text }); setNote("Cảm ơn nhiều nha, hẹn gặp ở lễ!"); confirm(); } catch { /* khách đóng bảng chia sẻ */ } return; }
-    try { await navigator.clipboard.writeText(text); setNote("Đã chép lời nhắn. Dán gửi cho Phú là xong!"); } catch { setNote(`Nhắn Phú giúp nha: “${text}”`); }
-    confirm();
-  };
   const save = () => {
     const a = document.createElement("a"), url = URL.createObjectURL(new Blob([ics(who.time)], { type: "text/calendar" }));
     a.href = url; a.download = "le-tot-nghiep-phu.ics"; a.click();
@@ -193,7 +186,7 @@ function Invite({ who, media, clip, busy, close }: { who: Cast; media: string; c
   };
   const [, day, date] = EVENT.date.match(/(.+), (.+)/)!, [d, m, y] = date.split("/");
   const uni = EVENT.school.match(/\((.+)\)/)?.[1] ?? EVENT.school;
-  const yes = <><I.Check />{done ? "Đã xác nhận · gửi lại" : `${cap(who.me)} sẽ tới`}</>;
+  const yes = <><I.Check />{done ? "Đã xác nhận" : `${cap(who.me)} sẽ tới`}</>;
   return (
     <div className={css.scroll}>
       <div className={css.rods} aria-hidden><i className={css.rod} data-side="a" /><i className={css.rod} data-side="b" /></div>
@@ -221,7 +214,7 @@ function Invite({ who, media, clip, busy, close }: { who: Cast; media: string; c
           </div>
           <p className={css.where}><I.Pin /><span><b>{EVENT.place}</b>{EVENT.campus}</span></p>
           <div className={css.does}>
-            {EVENT.rsvp ? <a className={css.yes} data-done={done || undefined} href={EVENT.rsvp} target="_blank" rel="noreferrer" onClick={confirm}>{yes}</a> : <button className={css.yes} data-done={done || undefined} onClick={coming}>{yes}</button>}
+            {EVENT.rsvp ? <a className={css.yes} data-done={done || undefined} href={EVENT.rsvp} target="_blank" rel="noreferrer" onClick={confirm}>{yes}</a> : <button className={css.yes} data-done={done || undefined} onClick={confirm}>{yes}</button>}
             <a href={mapUrl} target="_blank" rel="noreferrer"><I.Pin />Chỉ đường</a>
             <button onClick={save}><I.Calendar />Lưu vào lịch</button>
           </div>

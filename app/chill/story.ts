@@ -319,7 +319,7 @@ export const WISHES = [
   "Điều {goi} đang chờ rồi sẽ tới, điều còn dang dở rồi sẽ trọn.",
   "Cảm ơn {goi} đã là một phần của chặng đường này.",
 ];
-export const DONE = { one: "{Toi} nhận được rồi! Cảm ơn {ai} nhiều lắm, hẹn {goi} ở hội trường nha 🧡", group: "{Toi} nhận được rồi! Cảm ơn {ai}, cả nhóm nhớ tới đông đủ nha 🧡" };
+export const DONE = { one: "Cảm ơn {ai} nhiều lắm, hẹn {goi} ở hội trường nha 🧡", group: "Cảm ơn {ai}, cả nhóm nhớ tới đông đủ nha 🧡" };
 
 // ---- thiệp: chỉ đường, lưu lịch
 export const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${EVENT.school.replace(/\s*\(.*\)/, "")}, ${EVENT.campus}`)}`;
