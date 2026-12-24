@@ -206,8 +206,8 @@ function Invite({ who, media, clip, busy, close }: { who: Cast; media: string; c
           <div className={css.seal} aria-hidden><I.Cap /></div>
           <p className={css.to}>Trân trọng kính mời</p>
           <h2 id="moi" tabIndex={-1} aria-label={named ? cap(who.ai) : undefined} data-long={who.ai.length > 22 || undefined}>{named ? <Meo who={who} name={cap(who.ai)} busy={busy} /> : ANON}</h2>
-          <p className={css.lead}>tới dự lễ tốt nghiệp của <b>{EVENT.name}</b></p>
-          <p className={css.major}><I.Utt className={css.logo} /><span className={css.wide}>Ngành {EVENT.major}<br />{EVENT.school}</span><span className={css.slim}>{EVENT.major} · {uni}</span></p>
+          <p className={css.lead}>tới dự lễ tốt{"\u00a0"}nghiệp của <b>{EVENT.name}</b></p>
+          <p className={css.major}><I.Utt className={css.logo} /><span className={css.wide}>Ngành {EVENT.major}<br />{EVENT.school.replace(/Giao thông.*/, (s) => s.replaceAll(" ", "\u00a0"))}</span><span className={css.slim}>{EVENT.major} · {uni}</span></p>
           <p className={`${css.letter} ${css.wide}`}>{say(who, letter)}</p>
           {/* điện thoại màn dọc: cùng câu đó nhưng không đóng khung */}
           <p className={`${css.wish} ${css.slim}`}>{say(who, letter)}</p>

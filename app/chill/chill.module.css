@@ -129,7 +129,7 @@
 .corner { position: absolute; z-index: 1; width: 78px; height: 78px; color: #c9772a; opacity: .7; pointer-events: none; filter: drop-shadow(1px 1px 0 rgba(255, 250, 235, .9)); }
 .corner[data-c="tl"] { top: 22px; left: 22px; } .corner[data-c="tr"] { top: 22px; right: 22px; rotate: 90deg; }
 .corner[data-c="br"] { bottom: 22px; right: 22px; rotate: 180deg; } .corner[data-c="bl"] { bottom: 22px; left: 22px; rotate: 270deg; }
-.letter { margin: 12px 4px 0 !important; padding: 10px 16px; font: italic 700 16px/1.5 var(--f-print), serif; color: #5b4632; text-wrap: pretty; background: rgba(255, 250, 238, .7); border-radius: 12px; box-shadow: 0 1px 0 #fff inset, 0 0 0 1px rgba(201, 164, 106, .35), 3px 4px 0 rgba(201, 164, 106, .25); }
+.letter { margin: 12px 4px 0 !important; padding: 10px 16px; font: italic 700 16px/1.5 var(--f-print), serif; color: #5b4632; text-wrap: balance; background: rgba(255, 250, 238, .7); border-radius: 12px; box-shadow: 0 1px 0 #fff inset, 0 0 0 1px rgba(201, 164, 106, .35), 3px 4px 0 rgba(201, 164, 106, .25); }
 /* dấu mộc "đã xác nhận": đóng xuống, nảy nhẹ, mực loang */
 .stamp { position: absolute; z-index: 3; left: 14px; bottom: 14px; display: grid; place-content: center; width: 124px; height: 124px; text-align: center; color: #d23f2a; border: 4px double currentColor; border-radius: 50%; rotate: -14deg; pointer-events: none;
   background: radial-gradient(rgba(210, 63, 42, .12) 1px, transparent 1.6px) 0 0 / 6px 6px, rgba(255, 248, 232, .9); animation: stampIn .7s cubic-bezier(.2, 1.9, .4, 1) both; /* chấm loang như mực in, nền giấy cho rõ chữ trên ảnh */
@@ -193,14 +193,12 @@
 .card h2 { outline: none; margin: 4px 0 6px !important; padding: 0 12px .1em; font: 400 clamp(32px, 7vw, 47px)/1.15 var(--f-plate), var(--f-shout), sans-serif; text-wrap: balance; overflow-wrap: anywhere; background: linear-gradient(180deg, #ff9d2e, #d96400 70%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 rgba(184, 93, 0, .15)); }
 /* tên cả nhóm dài: chữ nhỏ lại, nhường chỗ cho phần còn lại */
 .card h2[data-long] { font-size: clamp(21px, 3.4vw, 27px); line-height: 1.2; }
-/* ---- mèo Mỡ và bảng tên gỗ (Meo.tsx): bảng thế chỗ chữ, mèo đứng dưới đầu phải bảng, chữ bên dưới né sang trái */
+/* ---- mèo Mỡ và bảng tên gỗ (Meo.tsx): bảng rộng hết cột để mèo đứng sát mép phải; chữ bên dưới chừa đều hai bên nên vẫn ở giữa cột */
 .head[data-cat] { --s: 1; }
 .head[data-cat] > h2 { z-index: 3; padding: 0; background: none; filter: none; color: var(--ink); }
-.head[data-cat] > :is(.lead, .major) { padding-right: calc(116px * var(--s)); }
-.head[data-cat] > .major { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 14px; text-align: left; line-height: 1.35; }
-.head[data-cat] > .major > .logo { flex: none; margin: 0; font-size: 26px; }
-.head[data-cat] > .major > .wide { max-width: 188px; text-wrap: wrap; }
-.plank { position: relative; display: block; width: fit-content; min-width: min(290px, 100%); max-width: 100%; margin: 0 auto; }
+.head[data-cat] > .lead { font-size: 17.5px; }
+.head[data-cat] > .major { padding-inline: calc(76px * var(--s)); line-height: 1.35; }
+.plank { position: relative; display: block; width: fit-content; min-width: 100%; max-width: 100%; margin: 0 auto; }
 .plank[data-on="0"] .fx { visibility: hidden; }
 .fx { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .anon { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; white-space: nowrap; font-size: clamp(32px, 7vw, 45px); }
@@ -227,7 +225,7 @@
 .when small { display: block; font-size: 13.5px; font-weight: 700; letter-spacing: .04em; color: #8f7a64; }
 .when b { display: block; margin-top: 2px; font-size: 23px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .when strong { display: grid; place-content: center; width: 102px; height: 102px; font: 400 46px/1 var(--f-shout), sans-serif; color: #fff; background: radial-gradient(circle at 35% 28%, #ffb04f, var(--cam) 55%, #d96400); border-radius: 50%; box-shadow: 0 0 0 4px #fffaf0, 0 0 0 5.5px var(--line), 0 10px 22px rgba(217, 100, 0, .32); text-shadow: 0 2px 0 rgba(140, 60, 0, .3); }
-.when strong small { margin-bottom: 2px; font: 800 11px/1 var(--f-talk), sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #fff4e2; text-shadow: none; }
+.when strong small { margin-bottom: 2px; font: 800 11px/1 var(--f-talk), sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #fff4e2; text-shadow: none; text-indent: .18em; /* bù khoảng cách chữ cuối cho cân */ }
 .where { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px !important; text-align: left; }
 .where svg { flex: none; margin: 0; font-size: 28px; color: var(--deep); }
 .where b { display: block; font: 700 19px/1.35 var(--f-print), serif; }
@@ -267,6 +265,7 @@
   @keyframes unrollV { from { clip-path: inset(50% 0 50% 0); } to { clip-path: inset(0 0 0 0); } }
   /* màn dọc: video lên đầu làm ảnh bìa thấp, bớt chữ (lá thư, lời chúc dài, dấu mộc tròn, chữ ký) để gần như không phải cuộn */
   .stage, .stage:has(> video) { order: -1; z-index: 0; margin: 26px 26px 0; min-height: 0; height: min(17.5dvh, 220px); aspect-ratio: auto; align-self: auto; }
+  .sheet:has([data-cat]) .stage { height: min(13.5dvh, 220px); } /* có mèo và bảng tên thì nhường chỗ cho chữ */
   .stage > img, .stage > video { position: absolute; inset: 0; object-position: 50% 50%; }
   .stamp { left: 10px; bottom: 8px; width: 92px; height: 92px; border-width: 3px; }
   .stamp b { font-size: 14px; max-width: 70px; } .stamp small { font-size: 10px; margin-top: 2px; }
@@ -281,8 +280,7 @@
   .sheet:has(> .stage > .dancer) .seal { display: grid !important; }
   .major .logo { display: inline-block; margin: 0 8px 0 0; vertical-align: -4px; font-size: 20px; }
   .head[data-cat] { --s: .78; }
-  .head[data-cat] > .major { margin-top: 4px !important; }
-  .head[data-cat] > .wish { margin-top: 20px !important; }
+  .head[data-cat] > .lead { padding-inline: calc(76px * var(--s)); text-wrap: balance; }
   .rule { margin-block: 10px 8px !important; }
   .where { margin-top: 12px !important; }
   .does { margin-top: 14px !important; }
@@ -333,11 +331,12 @@
 .head > :nth-child(1) { --i: 1; } .head > :nth-child(2) { --i: 2; } .head > :nth-child(3) { --i: 3; } .head > :nth-child(4) { --i: 4; } .head > :nth-child(5) { --i: 5; } .head > :nth-child(6) { --i: 6; } .head > :nth-child(7) { --i: 7; } .head > :nth-child(8) { --i: 8; } 
 .info > :nth-child(1) { --i: 9; } .info > :nth-child(2) { --i: 10; } .info > :nth-child(3) { --i: 11; } .info > :nth-child(4) { --i: 12; } .info > :nth-child(5) { --i: 13; } .info > :nth-child(6) { --i: 14; } 
 @keyframes reveal { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
-.wish { margin-top: 8px !important; padding: 0 10px; font: italic 700 16.5px/1.45 var(--f-print), serif; color: var(--deep); text-wrap: pretty; }
+.wish { margin-top: 8px !important; padding: 0 10px; font: italic 700 16.5px/1.45 var(--f-print), serif; color: var(--deep); text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) { .cover::after, .cover h1, .cover .sub, .invite > div > *, .card::backdrop { animation: none; } .cover .sub { opacity: .95; } }
 .cover .studio { position: absolute; top: calc(9vh + 14px); left: max(22px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 10px; margin: 0; max-width: none; font-size: 13px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; opacity: .92; animation: title 2.4s .3s cubic-bezier(.2, .7, .2, 1) both; }
 .cover .studio svg { font-size: 22px; color: var(--cam); filter: drop-shadow(0 2px 6px rgba(20, 30, 60, .5)); }
 .major .logo { display: block; margin: 2px auto 6px; font-size: 26px; color: var(--cam); }
+.major .wide { display: block; text-wrap: balance; }
 @media (max-width: 640px) { .cover .studio span { display: none; } }
 /* ---- điện thoại: bắt buộc xoay ngang khi đang chơi */
 .rotate { display: none; }
@@ -387,9 +386,8 @@
   .card h2[data-long] { font-size: 17px; }
   .lead { font-size: 15px; } .major { font-size: 13px; } .wish { margin-top: 6px !important; padding: 0; font-size: 13px; line-height: 1.4; }
   .major .logo { display: inline-block; margin: 0 6px 0 0; vertical-align: -3px; font-size: 17px; }
-  .head[data-cat] { --s: .66; } .head[data-cat] > .major > .logo { display: none; }
-  .plank { min-width: min(224px, 100%); } .board { padding: 5px 28px 7px; } .meow { max-width: 200px; padding: 4px 9px 3px; font-size: 12px; }
-  .head[data-cat] > :is(.lead, .major) { text-align: left; justify-content: flex-start; padding-left: 10px; }
+  .head[data-cat] { --s: .66; } .head[data-cat] > .lead { padding-inline: calc(70px * var(--s)); font-size: 14px; text-wrap: balance; } .head[data-cat] > .major { padding-inline: calc(70px * var(--s)); } .head[data-cat] > .major > .logo { display: none; }
+  .board { padding: 5px 28px 7px; } .meow { max-width: 200px; padding: 4px 9px 3px; font-size: 12px; }
   .when { gap: 8px; } .when span { padding: 5px 0 4px; } .when small { font-size: 12px; } .when b { font-size: 17px; }
   .when strong { width: 68px; height: 68px; font-size: 29px; } .when strong small { font-size: 9px; }
   .where { margin-top: 8px !important; gap: 8px; } .where svg { font-size: 22px; } .where b { font-size: 15px; } .where span { font-size: 12.5px; }
@@ -416,9 +414,9 @@
   .seal { width: 66px; height: 66px; font-size: 36px; }
   .to { font-size: 38px; }
   .card h2, .anon { font-size: 52px; } .card h2[data-long] { font-size: 29px; }
-  .head[data-cat] { --s: 1.1; } .plank { min-width: min(370px, 100%); }
-  .lead { font-size: 21px; }
-  .major { font-size: 17px; } .head[data-cat] > .major > .wide { max-width: 206px; }
+  .head[data-cat] { --s: 1.1; }
+  .lead { font-size: 21px; } .head[data-cat] > .lead { font-size: 19px; }
+  .major { font-size: 17px; }
   .letter { margin-top: 16px !important; padding: 16px 20px; font-size: 20px; text-wrap: balance; }
   .when strong { width: 118px; height: 118px; font-size: 53px; } .when b { font-size: 26px; } .when small { font-size: 15px; }
   .where { margin-top: 24px !important; } .where b { font-size: 22px; } .where span { font-size: 16px; }
@@ -428,7 +426,7 @@
   .confetti { left: 48%; }
   @media (min-width: 1700px) and (min-height: 850px) { .scroll { --z: 1; --pic: 664px; } }
   @media (min-width: 2300px) and (min-height: 1100px) { .card { width: 2060px; } .scroll { --z: 1.3; } }
-  @media (max-width: 1500px) { .scroll { --pic: 530px; } .stage, .stage:has(> video) { margin-right: 44px; } .head[data-cat] { --s: 1; } .plank { min-width: min(320px, 100%); } .lead { font-size: 18.5px; } .major { font-size: 14.5px; } .head[data-cat] > .major { gap: 9px; } .head[data-cat] > .major > .logo { font-size: 22px; } .head[data-cat] > .major > .wide { max-width: 188px; } .letter { font-size: 18px; } .card .does > :not(.yes) { padding-inline: 6px; font-size: 15px; } .invite { padding-inline: 44px 26px; } .info { padding-left: 26px; margin-left: 26px; } .sign { font-size: 24px; } .sign::before, .sign::after { flex-basis: 24px; } }
+  @media (max-width: 1500px) { .scroll { --pic: 530px; } .stage, .stage:has(> video) { margin-right: 44px; } .head[data-cat] { --s: 1; } .lead { font-size: 18.5px; } .head[data-cat] > .lead { font-size: 17px; } .major { font-size: 14.5px; } .letter { font-size: 18px; } .card .does > :not(.yes) { padding-inline: 6px; font-size: 15px; } .invite { padding-inline: 44px 26px; } .info { padding-left: 26px; margin-left: 26px; } .sign { font-size: 24px; } .sign::before, .sign::after { flex-basis: 24px; } }
   @media (max-width: 1340px) { .card { width: 92vw; } .scroll { --z: .82; } }
   @media (max-width: 1200px) { .scroll { --z: .76; } }
   @media (max-height: 640px) { .scroll { --z: .78; } }
